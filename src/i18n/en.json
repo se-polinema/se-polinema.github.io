@@ -29,7 +29,8 @@
     "register": "Register",
     "admin": "Admin",
     "checkin": "Check-in",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "schedule": "Lab Schedule"
   },
   "hero": {
     "title": "Software Engineering Laboratory",
@@ -1201,5 +1202,68 @@
       "too_many": "This device has reached the suggestion limit.",
       "unknown": "Something went wrong. Please try again."
     }
+  },
+  "schedule": {
+    "heading": "Lab Schedule",
+    "description": "Weekly routine and semester agenda of the Software Engineering Laboratory.",
+    "subscribe": "Subscribe in calendar",
+    "copyFeedUrl": "Copy feed URL",
+    "copied": "Copied",
+    "download": "Download .ics",
+    "seeEvents": "Public events and seminars",
+    "loading": "Loading schedule...",
+    "error": "The schedule could not be loaded. Please try again later.",
+    "weeklyHeading": "Weekly routine",
+    "timezoneNote": "Times are in WIB (Asia/Jakarta).",
+    "noWeekly": "No weekly activities are scheduled right now.",
+    "agendaHeading": "Upcoming agenda",
+    "noAgenda": "No upcoming agenda items.",
+    "pastHeading": "Past agenda",
+    "allDay": "All day",
+    "moreInfo": "More info",
+    "categories": {
+      "meeting": "Meeting",
+      "reading-group": "Reading group",
+      "workshop": "Workshop",
+      "open-lab": "Open lab",
+      "seminar": "Seminar",
+      "deadline": "Deadline",
+      "other": "Other"
+    }
+  },
+  "scheduleAdmin": {
+    "tabLabel": "Schedule",
+    "addNew": "Add activity",
+    "editEntry": "Edit activity",
+    "filterAll": "All",
+    "kindLabel": "Type",
+    "kindRecurring": "Weekly",
+    "kindDated": "Dated",
+    "categoryLabel": "Category",
+    "titleEnLabel": "Title (English)",
+    "titleIdLabel": "Title (Indonesian)",
+    "weekdayLabel": "Day",
+    "validFromLabel": "Runs from",
+    "validUntilLabel": "Runs until",
+    "dateLabel": "Date",
+    "startTimeLabel": "Start time (WIB)",
+    "endTimeLabel": "End time (WIB)",
+    "locationEnLabel": "Location (English)",
+    "locationIdLabel": "Location (Indonesian)",
+    "descriptionEnLabel": "Description (English)",
+    "descriptionIdLabel": "Description (Indonesian)",
+    "urlLabel": "Link (http or https)",
+    "publishedLabel": "Published",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "empty": "No activities yet.",
+    "draft": "Draft",
+    "until": "until",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "edit": "Edit",
+    "delete": "Delete",
+    "timeOrderError": "End time must be after the start time."
   }
 }

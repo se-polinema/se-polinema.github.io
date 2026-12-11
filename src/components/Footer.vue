@@ -60,6 +60,7 @@ interface LinkItem {
 
 const allLinks = computed<LinkItem[]>(() => [
   { href: '/events', label: t.value.nav.events, external: false },
+  { href: '/schedule', label: t.value.nav.schedule, external: false },
   { href: '/faq', label: t.value.nav.faq, external: false },
   { href: '/blog', label: t.value.nav.blog, external: false },
   { href: '/members', label: t.value.nav.members, external: false },

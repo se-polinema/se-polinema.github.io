@@ -129,6 +129,15 @@
           {{ t.subscribersAdmin.tabLabel }}
         </button>
         <button
+          @click="adminTab = 'schedule'"
+          class="px-4 py-2 text-sm font-mono border-b-2 -mb-px transition-colors"
+          :class="adminTab === 'schedule'
+            ? 'border-accent text-primary dark:text-gray-100'
+            : 'border-transparent text-neutral-400 dark:text-gray-500 hover:text-primary dark:hover:text-gray-300'"
+        >
+          {{ t.scheduleAdmin.tabLabel }}
+        </button>
+        <button
           @click="adminTab = 'feedback'"
           class="px-4 py-2 text-sm font-mono border-b-2 -mb-px transition-colors"
           :class="adminTab === 'feedback'
@@ -948,6 +957,11 @@
         </div>
       </template>
 
+      <!-- SCHEDULE TAB -->
+      <template v-else-if="adminTab === 'schedule'">
+        <AdminScheduleSection />
+      </template>
+
       <!-- FEEDBACK TAB -->
       <template v-else>
         <AdminFeedbackSection />
@@ -966,6 +980,7 @@ import { withBase } from '../lib/paths'
 import ImageUpload from './ImageUpload.vue'
 import AdminEventSection from './AdminEventSection.vue'
 import AdminFeedbackSection from './AdminFeedbackSection.vue'
+import AdminScheduleSection from './AdminScheduleSection.vue'
 import GitHubSignInButton from './GitHubSignInButton.vue'
 import research from '../data/research.json'
 import { suggestProjectContent } from '../lib/suggestProject'
@@ -1035,7 +1050,7 @@ interface MemberRow {
   created_at: string
 }
 
-const adminTab = ref<'events' | 'members' | 'projects' | 'announcements' | 'staff' | 'subscribers' | 'feedback'>('events')
+const adminTab = ref<'events' | 'members' | 'projects' | 'announcements' | 'staff' | 'subscribers' | 'schedule' | 'feedback'>('events')
 const members = ref<MemberRow[]>([])
 const memberFilterOptions = ['all', 'student', 'alumni', 'pending'] as const
 const memberFilter = ref<typeof memberFilterOptions[number]>('all')

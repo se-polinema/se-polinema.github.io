@@ -194,6 +194,7 @@ const tabs = [
 const innerPageTabMap: Record<string, { label: string; ext: string; href: string }> = {
   about:        { label: "about.md",         ext: "md",   href: "/about" },
   events:       { label: "upcoming.ics",     ext: "ics",  href: "/events" },
+  schedule:     { label: "schedule.ics",     ext: "ics",  href: "/schedule" },
   blog:         { label: "blog.md",          ext: "md",   href: "/blog" },
   publications: { label: "publications.bib", ext: "bib",  href: "/publications" },
   projects:     { label: "projects.json",    ext: "json", href: "/projects" },
@@ -263,12 +264,14 @@ const breadcrumbMap: Record<string, { path: string[]; lang: string }> = {
   team: { path: ["se-lab", "src", "members", "members.md"], lang: "Markdown" },
   publications: { path: ["se-lab", "src", "publications", "index.bib"], lang: "BibTeX" },
   events: { path: ["se-lab", "src", "events", "upcoming.ics"], lang: "Calendar" },
+  schedule: { path: ["se-lab", "src", "events", "schedule.ics"], lang: "Calendar" },
   blog: { path: ["se-lab", "src", "blog", "index.md"], lang: "Markdown" },
 };
 
 const pageBreadcrumbMap: Record<string, { path: string[]; lang: string }> = {
   about:        { path: ["se-lab", "src", "about.md"],                     lang: "Markdown" },
   events:       { path: ["se-lab", "src", "events", "upcoming.ics"],       lang: "Calendar" },
+  schedule:     { path: ["se-lab", "src", "events", "schedule.ics"],       lang: "Calendar" },
   blog:         { path: ["se-lab", "src", "blog", "index.md"],             lang: "Markdown" },
   publications: { path: ["se-lab", "src", "publications", "index.bib"],    lang: "BibTeX" },
   projects:     { path: ["se-lab", "src", "projects", "index.json"],       lang: "JSON" },
