@@ -42,3 +42,7 @@ enable_confirmations = false
 
 [analytics]
 enabled = false
+
+# Public calendar feed: calendar clients cannot send an Authorization header.
+[functions.lab-schedule-ics]
+verify_jwt = false

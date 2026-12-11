@@ -29,7 +29,8 @@
     "register": "Daftar",
     "admin": "Admin",
     "checkin": "Check-in",
-    "menuLabel": "Menu"
+    "menuLabel": "Menu",
+    "schedule": "Jadwal Lab"
   },
   "hero": {
     "title": "Software Engineering Laboratory",
@@ -1201,5 +1202,68 @@
       "too_many": "Batas jumlah saran dari perangkat ini sudah tercapai.",
       "unknown": "Terjadi kesalahan. Coba lagi."
     }
+  },
+  "schedule": {
+    "heading": "Jadwal Lab",
+    "description": "Kegiatan rutin mingguan dan agenda semester Laboratorium Rekayasa Perangkat Lunak.",
+    "subscribe": "Langganan di kalender",
+    "copyFeedUrl": "Salin URL feed",
+    "copied": "Tersalin",
+    "download": "Unduh .ics",
+    "seeEvents": "Acara dan seminar publik",
+    "loading": "Memuat jadwal...",
+    "error": "Jadwal tidak dapat dimuat. Silakan coba lagi nanti.",
+    "weeklyHeading": "Rutinitas mingguan",
+    "timezoneNote": "Waktu dalam WIB (Asia/Jakarta).",
+    "noWeekly": "Belum ada kegiatan mingguan saat ini.",
+    "agendaHeading": "Agenda mendatang",
+    "noAgenda": "Belum ada agenda mendatang.",
+    "pastHeading": "Agenda sebelumnya",
+    "allDay": "Sepanjang hari",
+    "moreInfo": "Info lengkap",
+    "categories": {
+      "meeting": "Rapat",
+      "reading-group": "Kelompok baca",
+      "workshop": "Lokakarya",
+      "open-lab": "Lab terbuka",
+      "seminar": "Seminar",
+      "deadline": "Tenggat",
+      "other": "Lainnya"
+    }
+  },
+  "scheduleAdmin": {
+    "tabLabel": "Jadwal",
+    "addNew": "Tambah kegiatan",
+    "editEntry": "Ubah kegiatan",
+    "filterAll": "Semua",
+    "kindLabel": "Jenis",
+    "kindRecurring": "Mingguan",
+    "kindDated": "Bertanggal",
+    "categoryLabel": "Kategori",
+    "titleEnLabel": "Judul (Inggris)",
+    "titleIdLabel": "Judul (Indonesia)",
+    "weekdayLabel": "Hari",
+    "validFromLabel": "Berlaku dari",
+    "validUntilLabel": "Berlaku sampai",
+    "dateLabel": "Tanggal",
+    "startTimeLabel": "Jam mulai (WIB)",
+    "endTimeLabel": "Jam selesai (WIB)",
+    "locationEnLabel": "Lokasi (Inggris)",
+    "locationIdLabel": "Lokasi (Indonesia)",
+    "descriptionEnLabel": "Deskripsi (Inggris)",
+    "descriptionIdLabel": "Deskripsi (Indonesia)",
+    "urlLabel": "Tautan (http atau https)",
+    "publishedLabel": "Dipublikasikan",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "cancel": "Batal",
+    "empty": "Belum ada kegiatan.",
+    "draft": "Draf",
+    "until": "sampai",
+    "publish": "Publikasikan",
+    "unpublish": "Sembunyikan",
+    "edit": "Ubah",
+    "delete": "Hapus",
+    "timeOrderError": "Jam selesai harus setelah jam mulai."
   }
 }

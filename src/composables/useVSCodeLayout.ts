@@ -55,6 +55,7 @@ export function resolveRoute(pathname: string): { page: string; view: SidebarVie
   if (pathname.startsWith('/decks')) return { page: 'decks', view: 'decks' }
   if (pathname.startsWith('/achievements')) return { page: 'achievements', view: 'achievements' }
   if (pathname.startsWith('/impact')) return { page: 'impact', view: 'explorer' }
+  if (pathname.startsWith('/schedule')) return { page: 'schedule', view: 'events' }
   if (pathname.startsWith('/learning-paths')) return { page: 'learning-paths', view: 'explorer' }
   if (pathname.startsWith('/tools')) return { page: 'tools', view: 'explorer' }
   if (pathname.startsWith('/alumni')) return { page: 'members', view: 'members' }
