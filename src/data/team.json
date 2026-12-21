@@ -76,5 +76,18 @@
       "id": []
     },
     "photo": "src/assets/researchers/ariadi-retno-tri-hayati-ririd.jpg"
+  },
+  {
+    "id": "titis-octary-satrio",
+    "name": "Titis Octary Satrio",
+    "role": {
+      "en": "Researcher",
+      "id": "Peneliti"
+    },
+    "interests": {
+      "en": [],
+      "id": []
+    },
+    "photo": "src/assets/researchers/titis-octary-satrio.jpg"
   }
 ]
