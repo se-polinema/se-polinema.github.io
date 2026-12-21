@@ -28,7 +28,7 @@ researchInterests:
     - "Geographic information systems"
     - "Spatial disaster risk assessment"
     - "Technology acceptance in online learning"
-email: ""
+email: "titis.octary@polinema.ac.id"
 googleScholarUrl: "https://scholar.google.com/citations?user=2P7184oAAAAJ&hl=en"
 featured: true
 order: 7
