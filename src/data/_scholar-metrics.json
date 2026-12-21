@@ -1,8 +1,8 @@
 {
-  "lastUpdated": "2026-11-13T07:29:59.081Z",
+  "lastUpdated": "2026-12-21T05:31:14.807Z",
   "labMetrics": {
-    "totalCitations": 1404,
-    "totalCitations5y": 1139,
+    "totalCitations": 1429,
+    "totalCitations5y": 1164,
     "totalCitedPublications": 72,
     "totalPublicationCitations": 302,
     "avgCitationsPerPublication": 4.19
@@ -23,8 +23,8 @@
       "researcher": "dian-hanifudin-subhi",
       "name": "Dian Hanifudin Subhi",
       "scholarId": "pR2Dn7MAAAAJ",
-      "citedby": 70,
-      "citedby5y": 62,
+      "citedby": 73,
+      "citedby5y": 65,
       "hindex": 4,
       "hindex5y": 4,
       "i10index": 1,
@@ -34,12 +34,12 @@
       "researcher": "elok-nur-hamdana",
       "name": "Elok Nur Hamdana",
       "scholarId": "cduv_fAAAAAJ",
-      "citedby": 235,
-      "citedby5y": 218,
+      "citedby": 244,
+      "citedby5y": 227,
       "hindex": 8,
       "hindex5y": 8,
-      "i10index": 5,
-      "i10index5y": 4
+      "i10index": 7,
+      "i10index5y": 6
     },
     {
       "researcher": "imam-fahrur-rozi",
@@ -56,8 +56,8 @@
       "researcher": "moch-zawaruddin-abdullah",
       "name": "Moch. Zawaruddin Abdullah",
       "scholarId": "0uPC_KcAAAAJ",
-      "citedby": 227,
-      "citedby5y": 212,
+      "citedby": 232,
+      "citedby5y": 217,
       "hindex": 7,
       "hindex5y": 7,
       "i10index": 4,
@@ -73,6 +73,17 @@
       "hindex5y": 7,
       "i10index": 5,
       "i10index5y": 4
+    },
+    {
+      "researcher": "titis-octary-satrio",
+      "name": "Titis Octary Satrio",
+      "scholarId": "2P7184oAAAAJ",
+      "citedby": 8,
+      "citedby5y": 8,
+      "hindex": 1,
+      "hindex5y": 1,
+      "i10index": 0,
+      "i10index5y": 0
     }
   ],
   "publicationCitations": {
