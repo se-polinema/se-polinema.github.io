@@ -40,7 +40,6 @@ const featuredResearchers = await Promise.all(
   (await getCollection('researchers'))
     .sort((a, b) => a.data.name.localeCompare(b.data.name))
     .filter((researcher) => researcher.data.featured)
-    .slice(0, 6)
     .map(async (researcher) => ({
       id: researcher.id,
       name: researcher.data.name,
@@ -133,16 +132,52 @@ const organizationJsonLd = {
 
 <VSCodeLayout title="Software Engineering Laboratory">
   <JsonLd slot="head" data={organizationJsonLd} />
-  <Hero client:load researchers={labStats.researchers} focusAreas={labStats.focusAreas} publications={labStats.publications} />
-  <Research client:visible />
-  <Projects client:visible projects={projects} />
-  <Books client:visible books={books} />
-  <Team client:visible researchers={featuredResearchers} />
-  <Publications client:visible publications={featuredPublications} />
-  <JoinLab client:visible />
-  {recentAchievements.length > 0 && <Achievements client:visible achievements={recentAchievements} />}
-  <News client:visible posts={sortedPosts} />
+  <div id="panel-hero" data-home-panel="hero" role="tabpanel" aria-labelledby="tab-hero">
+    <Hero client:load researchers={labStats.researchers} focusAreas={labStats.focusAreas} publications={labStats.publications} />
+  </div>
+  <div id="panel-research" data-home-panel="research" role="tabpanel" aria-labelledby="tab-research" data-inactive>
+    <Research client:visible />
+  </div>
+  <div id="panel-projects" data-home-panel="projects" role="tabpanel" aria-labelledby="tab-projects" data-inactive>
+    <Projects client:visible projects={projects} />
+  </div>
+  <div id="panel-books" data-home-panel="books" role="tabpanel" aria-labelledby="tab-books" data-inactive>
+    <Books client:visible books={books} />
+  </div>
+  <div id="panel-team" data-home-panel="team" role="tabpanel" aria-labelledby="tab-team" data-inactive>
+    <Team client:visible researchers={featuredResearchers} />
+  </div>
+  <div id="panel-publications" data-home-panel="publications" role="tabpanel" aria-labelledby="tab-publications" data-inactive>
+    <Publications client:visible publications={featuredPublications} />
+  </div>
+  <div id="panel-join" data-home-panel="join" role="tabpanel" aria-labelledby="tab-join" data-inactive>
+    <JoinLab client:visible />
+  </div>
+  {recentAchievements.length > 0 && (
+    <div id="panel-achievements" data-home-panel="achievements" role="tabpanel" aria-labelledby="tab-achievements" data-inactive>
+      <Achievements client:visible achievements={recentAchievements} />
+    </div>
+  )}
+  <div id="panel-blog" data-home-panel="blog" role="tabpanel" aria-labelledby="tab-blog" data-inactive>
+    <News client:visible posts={sortedPosts} />
+  </div>
+  <!-- Reveal the panel named by the URL hash before hydration, so deep links do not flash the hero. -->
+  <script is:inline>
+    ;(function () {
+      var panels = Array.from(document.querySelectorAll('[data-home-panel]'))
+      var id = location.hash.slice(1)
+      if (!panels.some(function (p) { return p.dataset.homePanel === id })) return
+      panels.forEach(function (p) { p.toggleAttribute('data-inactive', p.dataset.homePanel !== id) })
+    })()
+  </script>
+  <noscript><style is:inline>[data-home-panel] { display: block !important; }</style></noscript>
   <div class="px-8">
     <EditOnGitHub filePath="src/pages/index.astro" />
   </div>
 </VSCodeLayout>
+
+<style is:global>
+  [data-home-panel][data-inactive] {
+    display: none;
+  }
+</style>

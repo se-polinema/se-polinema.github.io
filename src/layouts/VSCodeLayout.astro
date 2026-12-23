@@ -134,6 +134,8 @@ const { title, description, image, type, lang } = Astro.props
       const editor = document.getElementById('editor')
       if (editor) {
         observer.observe(editor)
+        const body = editor.querySelector('.editor-body')
+        if (body) observer.observe(body)
       }
     })()
   </script>
@@ -148,9 +150,12 @@ const { title, description, image, type, lang } = Astro.props
 }
 
 .editor-gutter {
-  flex-shrink: 0;
+  /* Out of flow, so old line numbers never hold the page taller than its content. */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: 52px;
-  height: 100%;
   overflow: hidden;          /* clips excess line numbers below content */
   background: var(--color-vscode-gutter-bg);
   border-right: 1px solid var(--color-vscode-gutter-border);
@@ -181,6 +186,7 @@ const { title, description, image, type, lang } = Astro.props
 .editor-body {
   flex: 1;
   min-width: 0;
+  margin-left: 52px;
 }
 
 /* ─── Heading hash prefixes (WYSIWYG markdown style) ─── */
