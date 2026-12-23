@@ -361,7 +361,7 @@ const props = defineProps<{ initialPath?: string }>()
 const {
   sidebarOpen, activeSection, currentPage, layoutInitialized,
   activeSidebarView, activeFilters, sidebarWidth, isMobile,
-  initObserver, scrollTo, restoreRouteState,
+  initObserver, openSection, initHomePanels, restoreRouteState,
   setSidebarWidth, persistSidebarWidth,
 } = useVSCodeLayout(props.initialPath)
 
@@ -398,7 +398,7 @@ const fileTree: FileItem[] = [
   { id: 'index',           name: 'index.html',      ext: 'html', type: 'file',   sectionId: 'hero',         pageId: 'home',         indent: 1, href: '/' },
   { id: 'src',             name: 'src/',             ext: '',     type: 'folder', sectionId: '',             pageId: '',             indent: 1, href: '' },
   { id: 'about',           name: 'about.md',         ext: 'md',   type: 'file',   sectionId: '',             pageId: 'about',        indent: 2, href: '/about' },
-  { id: 'research',        name: 'research.json',    ext: 'json', type: 'file',   sectionId: '',             pageId: 'research',     indent: 2, href: '/research' },
+  { id: 'research',        name: 'research.json',    ext: 'json', type: 'file',   sectionId: 'research',     pageId: 'research',     indent: 2, href: '/research' },
   { id: 'projects',        name: 'projects.json',    ext: 'json', type: 'file',   sectionId: 'projects',     pageId: 'projects',     indent: 2, href: '/projects' },
   { id: 'showcase',        name: 'showcase.json',    ext: 'json', type: 'file',   sectionId: '',             pageId: 'showcase',     indent: 2, href: '/showcase' },
   { id: 'books',           name: 'books.md',         ext: 'md',   type: 'file',   sectionId: 'books',        pageId: 'books',        indent: 2, href: '/books' },
@@ -406,7 +406,7 @@ const fileTree: FileItem[] = [
   { id: 'members',         name: 'members.md',       ext: 'md',   type: 'file',   sectionId: 'team',         pageId: 'members',     indent: 3, href: '/members' },
   { id: 'pubs',            name: 'publications.bib', ext: 'bib',  type: 'file',   sectionId: 'publications', pageId: 'publications', indent: 2, href: '/publications' },
   { id: 'events-dir',     name: 'events/',         ext: '',     type: 'folder', sectionId: '',             pageId: '',             indent: 2, href: '' },
-  { id: 'upcoming',       name: 'upcoming.ics',     ext: 'ics',  type: 'file',   sectionId: 'events',       pageId: 'events',       indent: 3, href: '/events' },
+  { id: 'upcoming',       name: 'upcoming.ics',     ext: 'ics',  type: 'file',   sectionId: '',             pageId: 'events',       indent: 3, href: '/events' },
   { id: 'schedule',       name: 'schedule.ics',     ext: 'ics',  type: 'file',   sectionId: '',             pageId: 'schedule',     indent: 3, href: '/schedule' },
   { id: 'achievements',   name: 'achievements.json', ext: 'json', type: 'file',   sectionId: 'achievements', pageId: 'achievements', indent: 2, href: '/achievements' },
   { id: 'impact',         name: 'impact.json',       ext: 'json', type: 'file',   sectionId: '',             pageId: 'impact',       indent: 2, href: '/impact' },
@@ -428,10 +428,14 @@ const deckTypes = ref<string[]>([])
 const achievementTypes = ref(['Grant', 'Award', 'Certification', 'Milestone'])
 const activeAchievementType = ref<string | null>(null)
 const currentPath = ref('')
+const mounted = ref(false)
 
 function isActive(item: FileItem): boolean {
   if (currentPage.value === 'home') {
-    return !!item.sectionId && activeSection.value === item.sectionId
+    // Another island may apply a #section deep link before this one hydrates,
+    // so match the server-rendered 'hero' until mounted.
+    const section = mounted.value ? activeSection.value : 'hero'
+    return !!item.sectionId && section === item.sectionId
   }
   return !!item.pageId && currentPage.value === item.pageId
 }
@@ -449,10 +453,7 @@ function dotColor(ext: string): string {
 }
 
 function navigate(item: FileItem) {
-  if (currentPage.value === 'home' && item.sectionId) {
-    scrollTo(item.sectionId)
-    return
-  }
+  if (currentPage.value === 'home' && item.sectionId && openSection(item.sectionId)) return
   if (item.href) window.location.href = withBase(item.href)
 }
 
@@ -467,10 +468,12 @@ function toggleAchievementFilter(type: string) {
 }
 
 onMounted(async () => {
+  mounted.value = true
   restoreRouteState()
 
   const editor = document.getElementById('editor')
   if (editor) initObserver(editor)
+  initHomePanels()
 
   currentPath.value = stripBase(window.location.pathname)
 
