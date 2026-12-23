@@ -12,10 +12,15 @@
         class="flex w-full items-end overflow-x-auto"
         role="tablist"
         aria-label="Open files"
+        @keydown="onTabKeydown"
       >
         <button
           v-for="tab in tabs"
           :key="tab.id"
+          :id="`tab-${tab.id}`"
+          type="button"
+          :tabindex="isActiveTab(tab) ? 0 : -1"
+          :aria-controls="tab.pageId === 'about' || tab.pageId === 'events' ? undefined : `panel-${tab.id}`"
           @click="handleTab(tab)"
           role="tab"
           :aria-selected="isActiveTab(tab)"
@@ -120,13 +125,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useVSCodeLayout } from "../../composables/useVSCodeLayout";
 import { withBase, stripBase } from "../../lib/paths";
 
 const props = defineProps<{ initialPath?: string }>();
 
-const { activeSection, currentPage, cursorLine, initObserver, scrollTo, restoreRouteState } =
+const { activeSection, currentPage, cursorLine, initObserver, openSection, initHomePanels, restoreRouteState } =
   useVSCodeLayout(props.initialPath);
 
 // Seeded synchronously from the server-known path (same value SSR and
@@ -188,12 +193,15 @@ const tabs = [
     href: "/publications",
   },
   { id: "events", label: "upcoming.ics", ext: "ics", pageId: "events", href: "/events" },
+  { id: "achievements", label: "achievements.json", ext: "json", pageId: "achievements", href: "/achievements" },
   { id: "blog", label: "blog.md", ext: "md", pageId: "blog", href: "/blog" },
+  { id: "join", label: "join.astro", ext: "astro", pageId: "join", href: "/join" },
 ];
 
 const innerPageTabMap: Record<string, { label: string; ext: string; href: string }> = {
   about:        { label: "about.md",         ext: "md",   href: "/about" },
   events:       { label: "upcoming.ics",     ext: "ics",  href: "/events" },
+  achievements: { label: "achievements.json", ext: "json", href: "/achievements" },
   schedule:     { label: "schedule.ics",     ext: "ics",  href: "/schedule" },
   blog:         { label: "blog.md",          ext: "md",   href: "/blog" },
   publications: { label: "publications.bib", ext: "bib",  href: "/publications" },
@@ -266,11 +274,14 @@ const breadcrumbMap: Record<string, { path: string[]; lang: string }> = {
   events: { path: ["se-lab", "src", "events", "upcoming.ics"], lang: "Calendar" },
   schedule: { path: ["se-lab", "src", "events", "schedule.ics"], lang: "Calendar" },
   blog: { path: ["se-lab", "src", "blog", "index.md"], lang: "Markdown" },
+  achievements: { path: ["se-lab", "src", "achievements", "index.json"], lang: "JSON" },
+  join: { path: ["se-lab", "src", "join.astro"], lang: "Astro" },
 };
 
 const pageBreadcrumbMap: Record<string, { path: string[]; lang: string }> = {
   about:        { path: ["se-lab", "src", "about.md"],                     lang: "Markdown" },
   events:       { path: ["se-lab", "src", "events", "upcoming.ics"],       lang: "Calendar" },
+  achievements: { path: ["se-lab", "src", "achievements", "index.json"],   lang: "JSON" },
   schedule:     { path: ["se-lab", "src", "events", "schedule.ics"],       lang: "Calendar" },
   blog:         { path: ["se-lab", "src", "blog", "index.md"],             lang: "Markdown" },
   publications: { path: ["se-lab", "src", "publications", "index.bib"],    lang: "BibTeX" },
@@ -320,11 +331,26 @@ function isActiveTab(tab: (typeof tabs)[0]): boolean {
 }
 
 function handleTab(tab: (typeof tabs)[0]) {
-  if (currentPage.value === "home") {
-    scrollTo(tab.id);
-  } else {
-    window.location.href = withBase(tab.href);
-  }
+  if (currentPage.value === "home" && openSection(tab.id)) return;
+  window.location.href = withBase(tab.href);
+}
+
+// Arrow keys only move focus; Enter/Space activate, so arrowing across a tab
+// that opens another page never leaves the home page by accident.
+function onTabKeydown(event: KeyboardEvent) {
+  const buttons = Array.from(
+    (event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+  );
+  const index = buttons.indexOf(event.target as HTMLButtonElement);
+  const next: Record<string, number> = {
+    ArrowLeft: (index - 1 + buttons.length) % buttons.length,
+    ArrowRight: (index + 1) % buttons.length,
+    Home: 0,
+    End: buttons.length - 1,
+  };
+  if (index < 0 || !(event.key in next)) return;
+  event.preventDefault();
+  buttons[next[event.key]]?.focus();
 }
 
 function dotColor(ext: string): string {
@@ -339,11 +365,18 @@ function dotColor(ext: string): string {
   return map[ext] ?? "bg-[color:var(--color-vscode-chrome-fg-muted)]";
 }
 
+// The strip scrolls sideways on narrow screens; keep the open tab visible.
+watch(activeSection, async (id) => {
+  await nextTick();
+  document.getElementById(`tab-${id}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
+
 onMounted(() => {
   restoreRouteState();
 
   const editor = document.getElementById("editor");
   if (editor) initObserver(editor);
+  initHomePanels();
 
   // Re-confirms the initialPath seed above from window.location: a
   // no-op when initialPath was provided (same value), and the sole source

@@ -63,6 +63,16 @@
           </div>
         </div>
       </div>
+
+      <div class="mt-8 text-center">
+        <a
+          :href="withBase('/members')"
+          class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-primary dark:text-blue-300 border border-primary/20 dark:border-gray-500 hover:border-primary/50 dark:hover:border-gray-400 transition-colors"
+        >
+          {{ t.team.viewAll }}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </section>
 </template>
