@@ -167,6 +167,19 @@ npm run sync:events
 Requires `SUPABASE_SERVICE_ROLE_KEY` environment variable.
 Insert-only: never clobbers existing check-in codes.
 
+## Lab Schedule
+
+`/schedule` shows the lab's weekly routine and dated agenda, read at runtime from
+`se.lab_activities` (published rows only), so edits need no deploy. Admins manage
+it in the dashboard's "Schedule" tab (`src/components/AdminScheduleSection.vue`).
+Dates and times are Asia/Jakarta.
+
+The subscribable calendar is the `lab-schedule-ics` Edge Function
+(`<PUBLIC_SUPABASE_URL>/functions/v1/lab-schedule-ics`, `?lang=id` for
+Indonesian). It is public (`verify_jwt = false` in `supabase/config.toml`). The
+ICS builder, `supabase/functions/_shared/labScheduleIcs.ts`, is shared with the
+site's download button, so keep it free of imports.
+
 ## Page Feedback & Comments
 
 Blog posts, tutorials, and publication pages carry two reader-facing features:

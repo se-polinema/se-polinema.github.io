@@ -93,6 +93,7 @@ const goToPages: { label: string; href: string }[] = [
   { label: 'About', href: '/about' },
   { label: 'Publications', href: '/publications' },
   { label: 'Events', href: '/events' },
+  { label: 'Lab Schedule', href: '/schedule' },
   { label: 'Blog', href: '/blog' },
   { label: 'Members', href: '/members' },
   { label: 'Projects', href: '/projects' },

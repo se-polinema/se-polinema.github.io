@@ -2,6 +2,11 @@
   <div class="px-8 py-5">
     <h1>{{ t.events.archiveHeading }}</h1>
     <p class="text-neutral-500 dark:text-gray-400 text-sm mt-1 mb-8">{{ t.events.archiveDescription }}</p>
+    <p class="-mt-6 mb-8">
+      <a :href="withBase('/schedule')" class="text-xs font-mono text-primary/50 dark:text-gray-400 hover:text-primary dark:hover:text-gray-100">
+        {{ t.nav.schedule }} →
+      </a>
+    </p>
 
     <div v-if="upcomingEvents.length === 0 && pastEvents.length === 0" class="text-center py-20">
       <p class="text-neutral-400 dark:text-gray-500">{{ t.events.noUpcoming }}</p>
