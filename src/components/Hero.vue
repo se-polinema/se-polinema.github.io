@@ -61,7 +61,7 @@
           <div class="flex flex-wrap gap-3 mb-10">
             <a
               href="#research"
-              @click.prevent="scrollTo('research')"
+              @click.prevent="openSection('research')"
               class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-primary text-white hover:bg-accent hover:text-primary transition-colors"
             >
               {{ t.hero.cta }}
@@ -171,6 +171,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "../composables/useI18n";
+import { useVSCodeLayout } from "../composables/useVSCodeLayout";
 import { withBase } from "../lib/paths";
 
 defineProps<{
@@ -180,9 +181,5 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
-
-function scrollTo(id: string) {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: "smooth" });
-}
+const { openSection } = useVSCodeLayout();
 </script>

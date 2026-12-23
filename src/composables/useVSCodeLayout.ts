@@ -38,6 +38,7 @@ const activeFilters = reactive<{
 }>({ category: null, year: null, type: null, tag: null, stream: null })
 
 let observerInit = false
+let homePanelsInit = false
 let panelStateRestored = false
 
 // Pure path → {page, view} resolver, shared by the server-side initialPath
@@ -246,21 +247,54 @@ export function useVSCodeLayout(initialPath?: string) {
     if (observerInit) return
     observerInit = true
 
-    function updateActive() {
-      const scrollTop = root.scrollTop
-      cursorLine.value = Math.floor(scrollTop / GUTTER_LINE_HEIGHT) + 1
-
-      const sections = Array.from(root.querySelectorAll('section[id]')) as HTMLElement[]
-      if (!sections.length) return
-      let current = sections[0]
-      for (const s of sections) {
-        if (s.offsetTop - 100 <= scrollTop) current = s
-      }
-      activeSection.value = current.id
+    function updateCursor() {
+      cursorLine.value = Math.floor(root.scrollTop / GUTTER_LINE_HEIGHT) + 1
     }
 
-    root.addEventListener('scroll', updateActive, { passive: true })
-    updateActive()
+    root.addEventListener('scroll', updateCursor, { passive: true })
+    updateCursor()
+  }
+
+  // Shows one home panel and hides the rest. Returns false when the current
+  // page has no such panel, so callers can navigate to the full page instead.
+  function openSection(id: string, { push = true }: { push?: boolean } = {}): boolean {
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]'))
+    if (!panels.some((p) => p.dataset.homePanel === id)) return false
+
+    for (const panel of panels) {
+      panel.toggleAttribute('data-inactive', panel.dataset.homePanel !== id)
+    }
+    activeSection.value = id
+
+    const editor = document.getElementById('editor')
+    if (editor) editor.scrollTop = 0
+
+    const hash = id === 'hero' ? '' : `#${id}`
+    if (push && window.location.hash !== hash) {
+      history.pushState(null, '', hash || window.location.pathname + window.location.search)
+    }
+
+    // No page load happens here, so close the mobile drawer explicitly.
+    if (isMobile.value) {
+      sidebarOpen.value = false
+    }
+    return true
+  }
+
+  // Applies the URL hash to the home panels and follows Back/Forward. Call
+  // post-hydration only, like restoreRouteState().
+  function initHomePanels() {
+    if (homePanelsInit || !document.querySelector('[data-home-panel]')) return
+    homePanelsInit = true
+
+    function applyHash() {
+      const id = window.location.hash.slice(1)
+      if (!openSection(id, { push: false })) openSection('hero', { push: false })
+    }
+
+    window.addEventListener('popstate', applyHash)
+    window.addEventListener('hashchange', applyHash)
+    applyHash()
   }
 
   // Live-updates during a drag (see useDragResize) without touching
@@ -284,20 +318,6 @@ export function useVSCodeLayout(initialPath?: string) {
     localStorage.setItem('se-lab-panel-height', String(panelHeight.value))
   }
 
-  function scrollTo(id: string) {
-    const editor = document.getElementById('editor')
-    const target = document.getElementById(id)
-    if (editor && target) {
-      editor.scrollTo({ top: target.offsetTop, behavior: 'smooth' })
-    }
-    // Same-page section jumps (unlike cross-page links) don't reload and
-    // so wouldn't otherwise reset sidebarOpen: close the mobile drawer
-    // explicitly so it doesn't keep covering the section just jumped to.
-    if (isMobile.value) {
-      sidebarOpen.value = false
-    }
-  }
-
   return {
     sidebarOpen,
     activeSection,
@@ -318,7 +338,8 @@ export function useVSCodeLayout(initialPath?: string) {
     restoreRouteState,
     setView,
     initObserver,
-    scrollTo,
+    openSection,
+    initHomePanels,
     setSidebarWidth,
     persistSidebarWidth,
     setPanelHeight,
