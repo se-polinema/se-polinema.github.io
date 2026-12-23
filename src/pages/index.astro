@@ -40,7 +40,6 @@ const featuredResearchers = await Promise.all(
   (await getCollection('researchers'))
     .sort((a, b) => a.data.name.localeCompare(b.data.name))
     .filter((researcher) => researcher.data.featured)
-    .slice(0, 6)
     .map(async (researcher) => ({
       id: researcher.id,
       name: researcher.data.name,
