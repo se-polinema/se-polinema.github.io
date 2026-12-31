@@ -20,7 +20,7 @@
           :id="`tab-${tab.id}`"
           type="button"
           :tabindex="isActiveTab(tab) ? 0 : -1"
-          :aria-controls="tab.pageId === 'about' || tab.pageId === 'events' ? undefined : `panel-${tab.id}`"
+          :aria-controls="tab.pageId === 'events' ? undefined : `panel-${tab.id}`"
           @click="handleTab(tab)"
           role="tab"
           :aria-selected="isActiveTab(tab)"
@@ -265,6 +265,7 @@ function closeTab() {
 
 const breadcrumbMap: Record<string, { path: string[]; lang: string }> = {
   hero: { path: ["se-lab", "index.html"], lang: "HTML" },
+  about: { path: ["se-lab", "src", "about.md"], lang: "Markdown" },
   research: { path: ["se-lab", "src", "research.json"], lang: "JSON" },
   projects: { path: ["se-lab", "src", "projects", "index.json"], lang: "JSON" },
   books: { path: ["se-lab", "src", "books", "index.md"], lang: "Markdown" },
@@ -307,6 +308,12 @@ const pageBreadcrumbMap: Record<string, { path: string[]; lang: string }> = {
   checkin:      { path: ["se-lab", "src", "checkin.astro"],                lang: "Astro" },
 };
 
+// Another island may apply a #section deep link before this one hydrates, and
+// production hydration does not repaint a mismatched class. So match the
+// server-rendered 'hero' until mounted.
+const mounted = ref(false);
+const shownSection = computed(() => (mounted.value ? activeSection.value : "hero"));
+
 const currentBreadcrumb = computed(() => {
   if (currentPage.value !== "home") {
     const base = pageBreadcrumbMap[currentPage.value] ?? breadcrumbMap.hero;
@@ -322,11 +329,11 @@ const currentBreadcrumb = computed(() => {
     }
     return base;
   }
-  return breadcrumbMap[activeSection.value] ?? breadcrumbMap.hero;
+  return breadcrumbMap[shownSection.value] ?? breadcrumbMap.hero;
 });
 
 function isActiveTab(tab: (typeof tabs)[0]): boolean {
-  if (currentPage.value === "home") return activeSection.value === tab.id;
+  if (currentPage.value === "home") return shownSection.value === tab.id;
   return currentPage.value === tab.pageId;
 }
 
@@ -366,12 +373,13 @@ function dotColor(ext: string): string {
 }
 
 // The strip scrolls sideways on narrow screens; keep the open tab visible.
-watch(activeSection, async (id) => {
+watch(shownSection, async (id) => {
   await nextTick();
   document.getElementById(`tab-${id}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
 });
 
 onMounted(() => {
+  mounted.value = true;
   restoreRouteState();
 
   const editor = document.getElementById("editor");
