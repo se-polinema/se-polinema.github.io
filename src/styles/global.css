@@ -773,3 +773,10 @@
     height: auto;
   }
 }
+
+/* Shared width and padding of the tab pages and landing sections. */
+@layer components {
+  .page-shell {
+    @apply max-w-5xl px-6 py-8 sm:px-8;
+  }
+}

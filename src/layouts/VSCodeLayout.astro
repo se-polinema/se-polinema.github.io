@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions'
 import Default from './Default.astro'
 import { withBase } from '../lib/paths'
 import ActivityBar from '../components/vscode/ActivityBar.vue'
@@ -25,6 +26,7 @@ const { title, description, image, type, lang } = Astro.props
 
 <Default title={title} description={description} image={image} type={type} lang={lang}>
   <slot slot="head" name="head" />
+  <ClientRouter slot="head" />
   <div
     id="vscode-window"
     class="fixed inset-0 flex flex-col isolate"
@@ -35,7 +37,7 @@ const { title, description, image, type, lang } = Astro.props
       class="flex items-center px-3 flex-shrink-0 relative"
       style="height: 28px; background: var(--color-vscode-workspace); border-bottom: 1px solid var(--color-vscode-chrome-border);"
     >
-      <WorkspaceMenu client:idle />
+      <WorkspaceMenu client:idle transition:persist="workspace-menu" transition:persist-props />
       <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div
           class="flex items-center gap-1.5 px-2 h-[18px] text-[11px] font-mono text-[color:var(--color-vscode-chrome-fg)]"
@@ -63,11 +65,11 @@ const { title, description, image, type, lang } = Astro.props
     </div>
 
     <div class="flex flex-1 overflow-hidden min-h-0">
-      <ActivityBar client:load initialPath={Astro.url.pathname} />
-      <Sidebar client:load initialPath={Astro.url.pathname} />
+      <ActivityBar client:load initialPath={Astro.url.pathname} transition:persist="activity-bar" transition:persist-props />
+      <Sidebar client:load initialPath={Astro.url.pathname} transition:persist="sidebar" transition:persist-props />
 
       <div class="relative z-0 flex flex-col flex-1 overflow-hidden min-w-0">
-        <TabBar client:load initialPath={Astro.url.pathname} />
+        <TabBar client:load initialPath={Astro.url.pathname} transition:persist="tab-bar" transition:persist-props />
 
         <!--
           Editor area, rendered like a WYSIWYG markdown buffer (render-markdown.nvim style).
@@ -87,13 +89,13 @@ const { title, description, image, type, lang } = Astro.props
           </div>
         </main>
 
-        <BottomPanel client:idle />
+        <BottomPanel client:idle transition:persist="bottom-panel" transition:persist-props />
       </div>
     </div>
 
-    <StatusBar client:load />
-    <QuickInputOverlays client:idle />
-    <ConfirmDialog client:idle />
+    <StatusBar client:load transition:persist="status-bar" transition:persist-props />
+    <QuickInputOverlays client:idle transition:persist="overlays" transition:persist-props />
+    <ConfirmDialog client:idle transition:persist="confirm" transition:persist-props />
   </div>
 
   <script>
@@ -125,18 +127,19 @@ const { title, description, image, type, lang } = Astro.props
         gutter.appendChild(fragment)
       }
 
-      window.addEventListener('load', generateLineNumbers)
+      const observer = new ResizeObserver(() => generateLineNumbers())
 
-      const observer = new ResizeObserver(() => {
-        generateLineNumbers()
-      })
-
-      const editor = document.getElementById('editor')
-      if (editor) {
+      // Fires on first load and after every client-side navigation, each of
+      // which brings a new #editor.
+      document.addEventListener('astro:page-load', () => {
+        observer.disconnect()
+        const editor = document.getElementById('editor')
+        if (!editor) return
         observer.observe(editor)
         const body = editor.querySelector('.editor-body')
         if (body) observer.observe(body)
-      }
+        generateLineNumbers()
+      })
     })()
   </script>
 </Default>

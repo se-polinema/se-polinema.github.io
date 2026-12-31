@@ -189,32 +189,20 @@ import { computed, onMounted, ref } from 'vue'
 import { useVSCodeLayout } from '../../composables/useVSCodeLayout'
 import { useI18n } from '../../composables/useI18n'
 import { useAuth } from '../../composables/useAuth'
-import { withBase, stripBase } from '../../lib/paths'
+import { withBase } from '../../lib/paths'
 
 const props = defineProps<{ initialPath?: string }>()
 
-const { activeSidebarView, setView, restoreRouteState } = useVSCodeLayout(props.initialPath)
+const { activeSidebarView, setView, restoreRouteState, routePath } = useVSCodeLayout(props.initialPath)
 const { lang, t, toggleLang } = useI18n()
 const { user } = useAuth()
 
-// Mirrors AccountStatusItem.vue's signInHref/accountLabel logic: same
-// module-singleton useAuth() instance, so this always agrees with the
-// StatusBar's own account item. Unlike that component (which gates its
-// whole signed-out branch behind `ready`, so it's always a fresh mount,
-// never a hydration patch), this icon is always rendered, no `ready`
-// gate, to avoid the icon rail shifting as it appears/disappears. That
-// means the redirect path can't be read from `window.location` directly
-// in a computed: Vue's hydration doesn't rectify attribute mismatches in
-// production, so an SSR-vs-client `href` difference would silently keep
-// the stale SSR value. Seed a safe SSR default ('') and correct it in
-// onMounted instead: a normal reactive update after hydration, which
-// does patch the DOM, same discipline used throughout this codebase for
-// window-dependent state (see useVSCodeLayout.ts's restorePanelState()).
-const redirectPath = ref('')
-
+// The redirect keeps the deploy's base prefix (e.g. /beta/) so sign-in lands
+// back on the right build. Unused until mounted, to match the server render.
+const mounted = ref(false)
 const accountHref = computed(() => {
   if (user.value) return withBase('/account')
-  return withBase(redirectPath.value ? `/login?redirect=${encodeURIComponent(redirectPath.value)}` : '/login')
+  return withBase(mounted.value && routePath.value ? `/login?redirect=${encodeURIComponent(routePath.value)}` : '/login')
 })
 
 const accountTitle = computed(() =>
@@ -230,12 +218,8 @@ function openCommandPalette() {
 }
 
 onMounted(() => {
+  mounted.value = true
   restoreRouteState()
-  // Not stripBase()'d: this becomes the `redirect` query value that
-  // AuthForm.vue resolves directly against window.location.origin after
-  // sign-in, so it must already carry the deploy's base prefix (e.g.
-  // /beta/...) to land back on the right build.
-  redirectPath.value = window.location.pathname + window.location.search
 })
 </script>
 

@@ -1,18 +1,6 @@
 <template>
-  <div class="px-8 max-w-4xl bilingual-post" :class="embedded ? 'py-12' : 'py-8'">
-    <a
-      v-if="!embedded"
-      :href="withBase('/')"
-      class="inline-flex items-center gap-1 text-xs font-mono text-neutral-400 dark:text-gray-500 hover:text-primary dark:hover:text-accent transition-colors mb-8"
-    >
-      <span lang="en">&larr; Back to Home</span>
-      <span lang="id">&larr; Kembali ke Beranda</span>
-    </a>
-
-    <div class="section-label">{{ t.about.label }}</div>
-    <component :is="embedded ? 'h2' : 'h1'" class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-primary dark:text-gray-100 leading-tight mt-2 mb-8">
-      {{ t.about.heading }}
-    </component>
+  <div class="page-shell">
+    <PageHeader :label="t.about.label" :title="t.about.heading" />
 
     <div class="grid md:grid-cols-[3fr_2fr] gap-12 md:gap-20">
       <div>
@@ -69,11 +57,9 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'
-
-// `embedded` is the home page tab, which already has its own h1 and tab strip.
-defineProps<{ embedded?: boolean }>()
 
 const { t } = useI18n()
 </script>

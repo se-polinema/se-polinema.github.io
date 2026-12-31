@@ -1,9 +1,9 @@
 ---
 import VSCodeLayout from '../../layouts/VSCodeLayout.astro'
+import PageHeader from '../../components/PageHeader.vue'
 import JsonLd from '../../components/JsonLd.astro'
 import ResearchAreaTree from '../../components/ResearchAreaTree.astro'
 import researchData from '../../data/research.json'
-import { withBase } from '../../lib/paths'
 
 const origin = Astro.site?.origin ?? 'https://se.polinema.ac.id'
 const pageUrl = new URL(Astro.url.pathname, origin).href
@@ -33,27 +33,22 @@ const jsonLd = {
   description="How the Software Engineering Laboratory's research is organized: five areas, each with a set of topics."
 >
   <JsonLd slot="head" data={jsonLd} />
-  <div class="px-8 py-8 max-w-4xl bilingual-post">
-    <a
-      href={withBase('/')}
-      class="inline-flex items-center gap-1 text-xs font-mono text-neutral-400 dark:text-gray-500 hover:text-primary dark:hover:text-accent transition-colors mb-8"
-    >
-      <span lang="en">&larr; Back to Home</span>
-      <span lang="id">&larr; Kembali ke Beranda</span>
-    </a>
-
-    <h1 lang="en">Research Areas</h1>
-    <h1 lang="id">Bidang Riset</h1>
-
-    <p lang="en" class="text-lg text-neutral-600 dark:text-gray-300 leading-relaxed mb-6 mt-2">
-      Five areas, organized around Software Engineering knowledge areas rather than by
-      technique or domain. Each area branches into specific topics.
-    </p>
-    <p lang="id" class="text-lg text-neutral-600 dark:text-gray-300 leading-relaxed mb-6 mt-2">
-      Lima bidang riset yang disusun berdasarkan bidang ilmu Rekayasa Perangkat Lunak,
-      bukan berdasarkan teknik atau domain aplikasi. Setiap bidang bercabang menjadi
-      topik spesifik.
-    </p>
+  <div class="page-shell bilingual-post">
+    <PageHeader>
+      <Fragment slot="label"><span lang="en">Research</span><span lang="id">Riset</span></Fragment>
+      <Fragment slot="title"><span lang="en">Research Areas</span><span lang="id">Bidang Riset</span></Fragment>
+      <Fragment slot="intro">
+        <span lang="en">
+          Five areas, organized around Software Engineering knowledge areas rather than by
+          technique or domain. Each area branches into specific topics.
+        </span>
+        <span lang="id">
+          Lima bidang riset yang disusun berdasarkan bidang ilmu Rekayasa Perangkat Lunak,
+          bukan berdasarkan teknik atau domain aplikasi. Setiap bidang bercabang menjadi
+          topik spesifik.
+        </span>
+      </Fragment>
+    </PageHeader>
 
     <div class="mb-10 not-prose">
       <ResearchAreaTree areas={researchData} mode="all" />

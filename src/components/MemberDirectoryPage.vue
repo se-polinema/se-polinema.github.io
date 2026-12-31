@@ -1,7 +1,6 @@
 <template>
-  <div class="px-8 py-5">
-    <h1>{{ t.members.directoryHeading }}</h1>
-    <p class="text-neutral-500 dark:text-gray-400 text-sm mt-1 mb-4">{{ t.members.directoryDescription }}</p>
+  <div class="page-shell">
+    <PageHeader :label="t.nav.members" :title="t.members.directoryHeading" :intro="t.members.directoryDescription" />
 
     <div class="flex flex-wrap gap-2 mb-8">
       <button
@@ -135,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'

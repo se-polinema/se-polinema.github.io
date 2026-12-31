@@ -2,7 +2,7 @@
   <!-- Rendered only after mount: a Teleport in the server output makes this
        island hydrate against neighbouring body elements, and the banner then
        disappears or never shows. -->
-  <Teleport v-if="mounted" to="body">
+  <Teleport v-if="mounted" to="#overlay-root">
     <Transition name="dialog-fade">
       <div
         v-if="isVisible"
