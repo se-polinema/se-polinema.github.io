@@ -15,7 +15,7 @@
   <aside
     class="flex-shrink-0 flex flex-col overflow-hidden"
     :class="[
-      sidebarOpen ? 'w-64' : layoutInitialized ? 'w-0' : 'w-0 lg:w-64',
+      sidebarOpen ? 'w-64' : layoutInitialized ? 'w-0' : 'w-0 min-[1440px]:w-64',
       isResizing ? '' : 'transition-[width] duration-200',
       isMobile && layoutInitialized
         ? 'fixed top-7 bottom-6 left-10 sm:left-12 z-40 shadow-2xl max-w-[85vw]'
@@ -119,10 +119,10 @@
           </div>
 
           <!-- File -->
-          <button
+          <a
             v-else
-            @click="navigate(item)"
-            class="w-full flex items-center gap-2 py-[3px] text-left transition-colors duration-100 text-[12px] font-mono"
+            :href="withBase(item.href)"
+            class="w-full flex items-center gap-2 py-[3px] transition-colors duration-100 text-[12px] font-mono"
             :style="{ paddingLeft: `${item.indent * 12 + 8}px` }"
             :class="isActive(item)
               ? 'text-[color:var(--color-vscode-chrome-fg)] bg-[color:var(--color-vscode-chrome-border)]'
@@ -136,7 +136,7 @@
               class="w-1.5 h-1.5 rounded-full mr-2 flex-shrink-0"
               style="background: var(--color-accent)"
             />
-          </button>
+          </a>
         </template>
       </nav>
     </div>
@@ -330,6 +330,34 @@
 
     </Transition>
 
+    <!-- Quick links: pages without a tab, reachable from every sidebar view -->
+    <nav
+      class="flex flex-col flex-shrink-0 min-h-0 max-h-[55%] mt-auto"
+      style="border-top: 1px solid var(--color-vscode-chrome-border);"
+      :aria-label="t.panel.quickLinks"
+    >
+      <button
+        type="button"
+        class="flex items-center gap-1.5 px-3 py-1.5 select-none flex-shrink-0 text-[11px] font-mono uppercase tracking-wider text-[color:var(--color-vscode-chrome-fg)]"
+        :aria-expanded="quickLinksOpen"
+        @click="toggleQuickLinks"
+      >
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" class="flex-shrink-0 transition-transform" :class="quickLinksOpen ? '' : '-rotate-90'">
+          <path d="M2 3l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="whitespace-nowrap">{{ t.panel.quickLinks }}</span>
+      </button>
+      <ul v-show="quickLinksOpen" class="overflow-y-auto pb-2">
+        <li v-for="link in quickLinks" :key="link.href">
+          <a
+            :href="withBase(link.href)"
+            class="block truncate py-[3px] pl-7 pr-3 text-[12px] font-mono text-[color:var(--color-vscode-chrome-fg-muted)] hover:text-[color:var(--color-vscode-chrome-fg)] hover:bg-[color:var(--color-vscode-chrome-border)] aria-[current=page]:text-[color:var(--color-vscode-chrome-fg)] aria-[current=page]:bg-[color:var(--color-vscode-chrome-border)]"
+            :aria-current="currentPath === link.href ? 'page' : undefined"
+          >{{ link.label }}</a>
+        </li>
+      </ul>
+    </nav>
+
     <!-- Resize handle: flush with the inner right edge. Desktop only:
          a fixed-max-width overlay drawer isn't a resizable surface on
          mobile the way the in-flow split panel is on desktop. -->
@@ -350,7 +378,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useVSCodeLayout } from '../../composables/useVSCodeLayout'
 import { useI18n } from '../../composables/useI18n'
 import { withBase, stripBase } from '../../lib/paths'
@@ -359,9 +387,9 @@ import { useDragResize } from '../../composables/useDragResize'
 const props = defineProps<{ initialPath?: string }>()
 
 const {
-  sidebarOpen, activeSection, currentPage, layoutInitialized,
+  sidebarOpen, currentPage, routePath, layoutInitialized,
   activeSidebarView, activeFilters, sidebarWidth, isMobile,
-  initObserver, openSection, initHomePanels, restoreRouteState,
+  restoreRouteState,
   setSidebarWidth, persistSidebarWidth,
 } = useVSCodeLayout(props.initialPath)
 
@@ -388,32 +416,44 @@ interface FileItem {
   name: string
   ext: string
   type: 'file' | 'folder'
-  sectionId: string
   pageId: string
   indent: number
   href: string
 }
 
+// The same pages as the tabs (TabBar.vue); everything else is a quick link.
 const fileTree: FileItem[] = [
-  { id: 'index',           name: 'index.html',      ext: 'html', type: 'file',   sectionId: 'hero',         pageId: 'home',         indent: 1, href: '/' },
-  { id: 'src',             name: 'src/',             ext: '',     type: 'folder', sectionId: '',             pageId: '',             indent: 1, href: '' },
-  { id: 'about',           name: 'about.md',         ext: 'md',   type: 'file',   sectionId: 'about',             pageId: 'about',        indent: 2, href: '/about' },
-  { id: 'research',        name: 'research.json',    ext: 'json', type: 'file',   sectionId: 'research',     pageId: 'research',     indent: 2, href: '/research' },
-  { id: 'projects',        name: 'projects.json',    ext: 'json', type: 'file',   sectionId: 'projects',     pageId: 'projects',     indent: 2, href: '/projects' },
-  { id: 'showcase',        name: 'showcase.json',    ext: 'json', type: 'file',   sectionId: '',             pageId: 'showcase',     indent: 2, href: '/showcase' },
-  { id: 'books',           name: 'books.md',         ext: 'md',   type: 'file',   sectionId: 'books',        pageId: 'books',        indent: 2, href: '/books' },
-  { id: 'researchers-dir', name: 'researchers/',     ext: '',     type: 'folder', sectionId: '',             pageId: '',             indent: 2, href: '' },
-  { id: 'members',         name: 'members.md',       ext: 'md',   type: 'file',   sectionId: 'team',         pageId: 'members',     indent: 3, href: '/members' },
-  { id: 'pubs',            name: 'publications.bib', ext: 'bib',  type: 'file',   sectionId: 'publications', pageId: 'publications', indent: 2, href: '/publications' },
-  { id: 'events-dir',     name: 'events/',         ext: '',     type: 'folder', sectionId: '',             pageId: '',             indent: 2, href: '' },
-  { id: 'upcoming',       name: 'upcoming.ics',     ext: 'ics',  type: 'file',   sectionId: '',             pageId: 'events',       indent: 3, href: '/events' },
-  { id: 'schedule',       name: 'schedule.ics',     ext: 'ics',  type: 'file',   sectionId: '',             pageId: 'schedule',     indent: 3, href: '/schedule' },
-  { id: 'achievements',   name: 'achievements.json', ext: 'json', type: 'file',   sectionId: 'achievements', pageId: 'achievements', indent: 2, href: '/achievements' },
-  { id: 'impact',         name: 'impact.json',       ext: 'json', type: 'file',   sectionId: '',             pageId: 'impact',       indent: 2, href: '/impact' },
-  { id: 'learning-paths', name: 'learning-paths.astro', ext: 'astro', type: 'file', sectionId: '',           pageId: 'learning-paths', indent: 2, href: '/learning-paths' },
-  { id: 'tools',         name: 'tools.json',        ext: 'json',  type: 'file',   sectionId: '',             pageId: 'tools',          indent: 2, href: '/tools' },
-  { id: 'blog',            name: 'blog.md',          ext: 'md',   type: 'file',   sectionId: 'blog',         pageId: 'blog',         indent: 2, href: '/blog' },
+  { id: 'index',    name: 'index.html',       ext: 'html', type: 'file',   pageId: 'home',         indent: 1, href: '/' },
+  { id: 'src',      name: 'src/',             ext: '',     type: 'folder', pageId: '',             indent: 1, href: '' },
+  { id: 'about',    name: 'about.md',         ext: 'md',   type: 'file',   pageId: 'about',        indent: 2, href: '/about' },
+  { id: 'research', name: 'research.json',    ext: 'json', type: 'file',   pageId: 'research',     indent: 2, href: '/research' },
+  { id: 'projects', name: 'projects.json',    ext: 'json', type: 'file',   pageId: 'projects',     indent: 2, href: '/projects' },
+  { id: 'pubs',     name: 'publications.bib', ext: 'bib',  type: 'file',   pageId: 'publications', indent: 2, href: '/publications' },
+  { id: 'members',  name: 'members.md',       ext: 'md',   type: 'file',   pageId: 'members',      indent: 2, href: '/members' },
+  { id: 'blog',     name: 'blog.md',          ext: 'md',   type: 'file',   pageId: 'blog',         indent: 2, href: '/blog' },
 ]
+
+const quickLinks = computed(() => [
+  { href: '/books', label: t.value.nav.books },
+  { href: '/showcase', label: t.value.nav.showcase },
+  { href: '/events', label: t.value.nav.events },
+  { href: '/schedule', label: t.value.nav.schedule },
+  { href: '/join', label: t.value.nav.join },
+  { href: '/achievements', label: t.value.achievements.label },
+  { href: '/impact', label: t.value.nav.impact },
+  { href: '/learning-paths', label: t.value.learningPaths.label },
+  { href: '/tools', label: t.value.nav.tools },
+  { href: '/resources', label: t.value.nav.resources },
+  { href: '/faq', label: t.value.nav.faq },
+  { href: '/contact', label: t.value.nav.contact },
+])
+
+const quickLinksOpen = ref(true)
+
+function toggleQuickLinks() {
+  quickLinksOpen.value = !quickLinksOpen.value
+  localStorage.setItem('se-lab-quick-links', String(quickLinksOpen.value))
+}
 
 // Panel data (lazily fetched)
 const researcherList = ref<{ id: string; name: string }[]>([])
@@ -427,17 +467,15 @@ const deckMembers = ref<{ id: string; name: string }[]>([])
 const deckTypes = ref<string[]>([])
 const achievementTypes = ref(['Grant', 'Award', 'Certification', 'Milestone'])
 const activeAchievementType = ref<string | null>(null)
-const currentPath = ref('')
+// Empty until mounted: another island may set routePath first, and hydration
+// does not repaint a mismatched attribute.
 const mounted = ref(false)
+const currentPath = computed(() =>
+  mounted.value ? stripBase(routePath.value.split('?')[0] ?? '').replace(/(.)\/$/, '$1') : '',
+)
 
 function isActive(item: FileItem): boolean {
-  if (currentPage.value === 'home') {
-    // Another island may apply a #section deep link before this one hydrates,
-    // so match the server-rendered 'hero' until mounted.
-    const section = mounted.value ? activeSection.value : 'hero'
-    return !!item.sectionId && section === item.sectionId
-  }
-  return !!item.pageId && currentPage.value === item.pageId
+  return currentPage.value === item.pageId
 }
 
 function dotColor(ext: string): string {
@@ -452,11 +490,6 @@ function dotColor(ext: string): string {
   return map[ext] ?? 'bg-[color:var(--color-vscode-chrome-fg-muted)]'
 }
 
-function navigate(item: FileItem) {
-  if (currentPage.value === 'home' && item.sectionId && openSection(item.sectionId)) return
-  if (item.href) window.location.href = withBase(item.href)
-}
-
 function toggleFilter(key: 'year' | 'type' | 'category' | 'tag' | 'stream', value: number | string) {
   if (activeFilters[key] === value) (activeFilters as Record<string, unknown>)[key] = null
   else (activeFilters as Record<string, unknown>)[key] = value
@@ -467,36 +500,27 @@ function toggleAchievementFilter(type: string) {
   else activeAchievementType.value = type
 }
 
-onMounted(async () => {
-  mounted.value = true
-  restoreRouteState()
-
-  const editor = document.getElementById('editor')
-  if (editor) initObserver(editor)
-  initHomePanels()
-
-  currentPath.value = stripBase(window.location.pathname)
-
-  // The filter lists are an enhancement: a failed fetch leaves them empty
-  // instead of throwing out of onMounted.
+// The filter lists are an enhancement: a failed fetch leaves them empty
+// instead of throwing.
+async function loadFilterData(page: string) {
   const getJson = async (path: string) => {
     const res = await fetch(withBase(path))
     if (!res.ok) throw new Error(`${path}: ${res.status}`)
     return res.json()
   }
   try {
-    if (currentPage.value === 'members') {
+    if (page === 'members' && !researcherList.value.length) {
       researcherList.value = await getJson('/api/researchers.json')
-    } else if (currentPage.value === 'publications') {
+    } else if (page === 'publications' && !pubYears.value.length) {
       const meta = await getJson('/api/publications-meta.json')
       pubYears.value = meta.years
       pubTypes.value = meta.types
       pubStreams.value = meta.streams ?? []
-    } else if (currentPage.value === 'blog') {
+    } else if (page === 'blog' && !blogCategories.value.length) {
       const meta = await getJson('/api/posts-meta.json')
       blogCategories.value = meta.categories
       blogTagsByLang.value = meta.tags || { en: [], id: [] }
-    } else if (currentPage.value === 'decks') {
+    } else if (page === 'decks' && !deckMembers.value.length) {
       const meta = await getJson('/api/decks-meta.json')
       deckMembers.value = meta.members
       deckTypes.value = meta.types
@@ -504,6 +528,13 @@ onMounted(async () => {
   } catch (err) {
     console.warn('Sidebar: could not load filter data', err)
   }
+}
+
+onMounted(() => {
+  mounted.value = true
+  restoreRouteState()
+  quickLinksOpen.value = localStorage.getItem('se-lab-quick-links') !== 'false'
+  watch(currentPage, loadFilterData, { immediate: true })
 })
 </script>
 

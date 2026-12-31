@@ -85,14 +85,20 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+function close() {
+  isOpen.value = false
+}
+
 onMounted(() => {
   document.addEventListener('click', onDocumentClick)
   document.addEventListener('keydown', onKeydown)
+  document.addEventListener('astro:after-swap', close)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', onDocumentClick)
   document.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('astro:after-swap', close)
 })
 </script>
 

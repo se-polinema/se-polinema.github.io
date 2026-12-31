@@ -147,33 +147,6 @@
         <p class="text-accent/60 animate-pulse select-none">▌</p>
       </div>
 
-      <!-- QUICK LINKS -->
-      <div
-        v-show="activePanelTab === 'quickLinks'"
-        class="p-3 @container"
-        role="tabpanel"
-        :id="`panel-body-quickLinks`"
-        :aria-labelledby="`panel-tab-quickLinks`"
-      >
-        <div class="grid grid-cols-2 @sm:grid-cols-3 gap-1">
-          <a
-            v-for="link in quickLinks"
-            :key="link.href"
-            :href="withBase(link.href)"
-            class="flex items-center gap-2 px-2 py-1.5 rounded text-[11.5px] text-[color:var(--color-vscode-chrome-fg-muted)] hover:text-[color:var(--color-vscode-chrome-fg)] hover:bg-[color:var(--color-vscode-chrome-border)] transition-colors leading-relaxed"
-          >
-            <svg
-              width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-              class="flex-shrink-0 text-accent/70"
-            >
-              <polyline points="9 6 15 12 9 18"/>
-            </svg>
-            <span class="truncate">{{ link.label }}</span>
-          </a>
-        </div>
-      </div>
-
       <!-- NEWSLETTER -->
       <div
         v-show="activePanelTab === 'newsletter'"
@@ -192,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
+import { ref, onMounted, watch, defineAsyncComponent } from 'vue'
 import { useVSCodeLayout } from '../../composables/useVSCodeLayout'
 import { useI18n } from '../../composables/useI18n'
 import { useDragResize } from '../../composables/useDragResize'
@@ -242,20 +215,10 @@ const lastUpdated = ref<string | null>(null)
 const tabs = [
   { id: 'contact'    as const, get label() { return t.value.panel.contact    } },
   { id: 'output'     as const, get label() { return t.value.panel.output     } },
-  { id: 'quickLinks' as const, get label() { return t.value.panel.quickLinks } },
   { id: 'newsletter' as const, get label() { return t.value.panel.newsletter } },
 ]
 
-const tabIds = ['contact', 'output', 'quickLinks', 'newsletter'] as const
-
-const quickLinks = computed(() => [
-  { href: '/faq', label: t.value.nav.faq },
-  { href: '/learning-paths', label: t.value.learningPaths?.label || 'Learning Paths' },
-  { href: '/members', label: t.value.nav.members },
-  { href: '/books', label: t.value.nav.books },
-  { href: '/research', label: t.value.nav.research },
-  { href: '/contact', label: t.value.nav.contact },
-])
+const tabIds = ['contact', 'output', 'newsletter'] as const
 
 function onTabKeydown(event: KeyboardEvent, currentId: typeof tabIds[number]) {
   const idx = tabIds.indexOf(currentId)

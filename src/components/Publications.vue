@@ -1,18 +1,14 @@
 <template>
-  <section id="publications" class="py-20 md:py-32 bg-white dark:bg-gray-900">
-    <div class="section-container">
-      <div class="flex items-end justify-between gap-6 mb-16">
-        <div class="relative overflow-hidden">
-          <div class="section-label">{{ t.publications.label }}</div>
-          <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-primary dark:text-gray-100 leading-tight">
-            {{ t.publications.heading }}
-          </h2>
-        </div>
-        <a :href="withBase('/publications')" class="hidden sm:inline-flex items-center gap-2 text-sm text-primary/60 dark:text-gray-400 hover:text-primary dark:hover:text-gray-100 transition-colors">
-          {{ t.publications.viewAll }}
-          <span aria-hidden="true">&rarr;</span>
-        </a>
-      </div>
+  <section id="publications" class="bg-white dark:bg-gray-900">
+    <div class="page-shell">
+      <PageHeader as="h2" :label="t.publications.label" :title="t.publications.heading">
+        <template #action>
+          <a :href="withBase('/publications')" class="inline-flex items-center gap-2 text-sm text-primary/60 dark:text-gray-400 hover:text-primary dark:hover:text-gray-100 transition-colors">
+            {{ t.publications.viewAll }}
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </template>
+      </PageHeader>
 
       <div v-if="publications.length > 0" class="space-y-5">
         <article
@@ -49,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'
 

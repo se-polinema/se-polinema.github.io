@@ -1,22 +1,18 @@
 <template>
-  <section id="blog" class="py-20 md:py-32 bg-neutral-50 dark:bg-gray-800">
-    <div class="section-container">
-      <div class="flex items-end justify-between mb-16">
-        <div class="relative overflow-hidden">
-          <div class="section-label">{{ t.news.label }}</div>
-          <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-primary dark:text-gray-100 leading-tight">
-            {{ t.news.heading }}
-          </h2>
-        </div>
-        <a
-          v-if="posts.length > 0"
-          :href="withBase('/blog')"
-          class="inline-flex items-center gap-2 text-sm text-primary/60 dark:text-gray-400 hover:text-primary dark:hover:text-gray-100 transition-colors"
-        >
-          {{ t.news.viewAll }}
-          <span aria-hidden="true">&rarr;</span>
-        </a>
-      </div>
+  <section id="blog" class="bg-neutral-50 dark:bg-gray-800">
+    <div class="page-shell">
+      <PageHeader as="h2" :label="t.news.label" :title="t.news.heading">
+        <template #action>
+          <a
+            v-if="posts.length > 0"
+            :href="withBase('/blog')"
+            class="inline-flex items-center gap-2 text-sm text-primary/60 dark:text-gray-400 hover:text-primary dark:hover:text-gray-100 transition-colors"
+          >
+            {{ t.news.viewAll }}
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </template>
+      </PageHeader>
 
       <div v-if="posts.length > 0" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <article
@@ -67,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'
 

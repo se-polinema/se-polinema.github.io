@@ -1,10 +1,15 @@
 import { ref, reactive } from 'vue'
+import { navigate } from 'astro:transitions/client'
 import { withBase, stripBase } from '../lib/paths'
 
+type PanelTab = 'contact' | 'output' | 'newsletter'
 type SidebarView = 'explorer' | 'blog' | 'events' | 'github' | 'publications' | 'decks' | 'achievements' | 'members'
 
 const sidebarOpen = ref(false)
-const activeSection = ref('hero')
+// Current URL path and query, empty until the first island mounts. The chrome
+// persists across client-side navigation, so it reacts to this instead of
+// reading window.location once.
+const routePath = ref('')
 const currentPage = ref('home')
 const panelOpen = ref(false)
 // Drives the breadcrumb bar's "Ln N" indicator, mirroring the editor
@@ -12,7 +17,7 @@ const panelOpen = ref(false)
 // displayed line stays aligned with what's actually at the top of the
 // viewport as the user scrolls. Seeded to 1 for SSR/first-paint parity.
 const cursorLine = ref(1)
-const activePanelTab = ref<'contact' | 'output' | 'quickLinks' | 'newsletter'>('contact')
+const activePanelTab = ref<PanelTab>('contact')
 const activeSidebarView = ref<SidebarView>('explorer')
 const layoutInitialized = ref(false)
 const SIDEBAR_MIN_WIDTH = 180
@@ -23,8 +28,7 @@ const PANEL_MAX_HEIGHT_HARD = 480
 const PANEL_DEFAULT_HEIGHT = 180
 const sidebarWidth = ref(SIDEBAR_DEFAULT_WIDTH)
 const panelHeight = ref(PANEL_DEFAULT_HEIGHT)
-// Mirrors the same `lg` (1024px) breakpoint the width-based sidebarOpen/
-// panelOpen defaults already use elsewhere in this file. Seeded false for
+// Below 1024px the sidebar is an overlay drawer. Seeded false for
 // SSR/first-paint parity (same discipline as sidebarOpen/panelOpen below);
 // corrected post-hydration in restorePanelState() and kept in sync via a
 // resize listener registered there.
@@ -37,8 +41,10 @@ const activeFilters = reactive<{
   stream: string | null
 }>({ category: null, year: null, type: null, tag: null, stream: null })
 
-let observerInit = false
-let homePanelsInit = false
+// Below this width the sidebar and bottom panel start closed. Sidebar.vue's
+// server-rendered width class uses the same breakpoint.
+const WIDE_SCREEN = 1440
+
 let panelStateRestored = false
 
 // Pure path → {page, view} resolver, shared by the server-side initialPath
@@ -97,6 +103,34 @@ function clampPanelHeight(px: number): number {
   return Math.min(Math.max(px, PANEL_MIN_HEIGHT), panelMaxHeight())
 }
 
+// Resolves window.location into the route state shared by the chrome.
+function syncRoute() {
+  routePath.value = window.location.pathname + window.location.search
+  const resolved = resolveRoute(stripBase(window.location.pathname))
+  currentPage.value = resolved.page
+  activeSidebarView.value = resolved.view
+}
+
+// Must match VSCodeLayout.astro's gutter line height, so the breadcrumb's
+// "Ln N" is the line at the top of the editor.
+const GUTTER_LINE_HEIGHT = 22
+
+if (typeof document !== 'undefined') {
+  // Capture on document: #editor is replaced on every client-side navigation.
+  document.addEventListener('scroll', (event) => {
+    const el = event.target as HTMLElement
+    if (el.id !== 'editor') return
+    cursorLine.value = Math.floor(el.scrollTop / GUTTER_LINE_HEIGHT) + 1
+  }, { capture: true, passive: true })
+
+  document.addEventListener('astro:after-swap', () => {
+    syncRoute()
+    cursorLine.value = 1
+    Object.assign(activeFilters, { category: null, year: null, type: null, tag: null, stream: null })
+    if (isMobile.value) sidebarOpen.value = false
+  })
+}
+
 export function useVSCodeLayout(initialPath?: string) {
   // Seeds currentPage/activeSidebarView from a server-known path (passed as
   // Astro.url.pathname down through an `initialPath` prop). Runs
@@ -105,7 +139,9 @@ export function useVSCodeLayout(initialPath?: string) {
   // the real route, instead of the 'home'/'explorer' defaults. Because
   // every island on a page passes the same initialPath, this stays
   // consistent across the shared singleton regardless of mount order.
-  if (initialPath) {
+  // Skipped once the client knows the route: an island that hydrates late
+  // still holds the path of the page it was first rendered on.
+  if (initialPath && !routePath.value) {
     const resolved = resolveRoute(stripBase(initialPath))
     currentPage.value = resolved.page
     activeSidebarView.value = resolved.view
@@ -136,23 +172,18 @@ export function useVSCodeLayout(initialPath?: string) {
     updateIsMobile()
     window.addEventListener('resize', updateIsMobile)
 
-    sidebarOpen.value = !isMobile.value
+    const wide = window.innerWidth >= WIDE_SCREEN
+    sidebarOpen.value = wide
     layoutInitialized.value = true
 
-    const savedPanelOpen = localStorage.getItem('se-lab-panel-open')
-    if (savedPanelOpen !== null) {
-      panelOpen.value = savedPanelOpen === 'true'
-    } else {
-      // First visit: keep the panel closed so it does not take a fifth of
-      // the screen from the content.
-      panelOpen.value = false
-    }
+    // Closed unless a wide screen's visitor left it open.
+    panelOpen.value = wide && localStorage.getItem('se-lab-panel-open') === 'true'
 
     const savedPanelTab = localStorage.getItem('se-lab-panel-tab')
     if (savedPanelTab) {
-      const validTabs = ['contact', 'output', 'quickLinks', 'newsletter']
+      const validTabs = ['contact', 'output', 'newsletter']
       if (validTabs.includes(savedPanelTab)) {
-        activePanelTab.value = savedPanelTab as 'contact' | 'output' | 'quickLinks' | 'newsletter'
+        activePanelTab.value = savedPanelTab as PanelTab
       }
     }
 
@@ -167,24 +198,10 @@ export function useVSCodeLayout(initialPath?: string) {
     }
   }
 
-  // Resolves the current route into `currentPage`/`activeSidebarView`. Must
-  // be called post-hydration (e.g. from a component's onMounted) for the
-  // same reason as restorePanelState() above: mutating these during
-  // setup() desyncs the first client render from the SSR-rendered defaults
-  // ('home' / 'explorer') and can strand active-state UI (file tree,
-  // activity bar icon, tab bar) on the SSR default.
-  //
-  // Deliberately NOT guarded behind a "restore once ever" flag like
-  // restorePanelState(): unlike the one-time localStorage restore, route
-  // state should always reflect window.location.pathname, so this always
-  // recomputes from scratch. Safe and cheap to call from multiple islands
-  // on every mount: they'll all independently arrive at the same value.
+  // Call post-hydration (from onMounted) so the first client render matches
+  // the server's. Safe to call from every island.
   function restoreRouteState() {
-    if (typeof window === 'undefined') return
-
-    const resolved = resolveRoute(stripBase(window.location.pathname))
-    currentPage.value = resolved.page
-    activeSidebarView.value = resolved.view
+    if (typeof window !== 'undefined') syncRoute()
   }
 
   function toggleSidebar() {
@@ -198,7 +215,7 @@ export function useVSCodeLayout(initialPath?: string) {
     }
   }
 
-  function openPanel(tab: 'contact' | 'output' | 'quickLinks' | 'newsletter') {
+  function openPanel(tab: PanelTab) {
     activePanelTab.value = tab
     panelOpen.value = true
     if (typeof localStorage !== 'undefined') {
@@ -209,7 +226,6 @@ export function useVSCodeLayout(initialPath?: string) {
 
   // Map views that belong to a dedicated page so setView can navigate when needed.
   const viewNav: Partial<Record<SidebarView, { href: string; page: string }>> = {
-    explorer:     { href: '/',             page: 'home'         },
     blog:         { href: '/blog',         page: 'blog'         },
     events:       { href: '/events',       page: 'events'       },
     publications: { href: '/publications', page: 'publications' },
@@ -218,12 +234,13 @@ export function useVSCodeLayout(initialPath?: string) {
     members:      { href: '/members',      page: 'members'      },
   }
 
-  // Activity Bar icons are direct navigation controls for routed sections.
-  // If already on the target page, focus the matching sidebar view.
+  // Activity Bar icons open routed sections. Explorer, or an icon for the
+  // current page, only opens or closes the sidebar.
   function setView(view: SidebarView) {
     const nav = viewNav[view]
     if (nav && currentPage.value !== nav.page) {
-      window.location.href = withBase(nav.href)
+      if (!isMobile.value) sidebarOpen.value = true
+      navigate(withBase(nav.href))
       return
     }
     // Clicking the already-active icon while the sidebar is open toggles
@@ -236,71 +253,6 @@ export function useVSCodeLayout(initialPath?: string) {
     }
     activeSidebarView.value = view
     sidebarOpen.value = true
-  }
-
-  // Matches VSCodeLayout.astro's editor-gutter line generation exactly, so
-  // the breadcrumb bar's "Ln N" tracks whatever line number is actually at
-  // the top of the visible editor viewport.
-  const GUTTER_LINE_HEIGHT = 22
-
-  function initObserver(root: HTMLElement) {
-    if (observerInit) return
-    observerInit = true
-
-    function updateCursor() {
-      cursorLine.value = Math.floor(root.scrollTop / GUTTER_LINE_HEIGHT) + 1
-    }
-
-    root.addEventListener('scroll', updateCursor, { passive: true })
-    updateCursor()
-  }
-
-  // Shows one home panel and hides the rest. Returns false when the current
-  // page has no such panel, so callers can navigate to the full page instead.
-  function openSection(id: string, { push = true }: { push?: boolean } = {}): boolean {
-    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-home-panel]'))
-    if (!panels.some((p) => p.dataset.homePanel === id)) return false
-
-    for (const panel of panels) {
-      panel.toggleAttribute('data-inactive', panel.dataset.homePanel !== id)
-    }
-    activeSection.value = id
-
-    const editor = document.getElementById('editor')
-    if (editor) editor.scrollTop = 0
-
-    const hash = id === 'hero' ? '' : `#${id}`
-    if (push && window.location.hash !== hash) {
-      history.pushState(null, '', hash || window.location.pathname + window.location.search)
-    }
-
-    // No page load happens here, so close the mobile drawer explicitly.
-    if (isMobile.value) {
-      sidebarOpen.value = false
-    }
-    return true
-  }
-
-  // Applies the URL hash to the home panels and follows Back/Forward. Call
-  // post-hydration only, like restoreRouteState().
-  function initHomePanels() {
-    // The chrome islands sit above the panels in the HTML and can mount before
-    // the parser has reached them.
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initHomePanels, { once: true })
-      return
-    }
-    if (homePanelsInit || !document.querySelector('[data-home-panel]')) return
-    homePanelsInit = true
-
-    function applyHash() {
-      const id = window.location.hash.slice(1)
-      if (!openSection(id, { push: false })) openSection('hero', { push: false })
-    }
-
-    window.addEventListener('popstate', applyHash)
-    window.addEventListener('hashchange', applyHash)
-    applyHash()
   }
 
   // Live-updates during a drag (see useDragResize) without touching
@@ -326,7 +278,7 @@ export function useVSCodeLayout(initialPath?: string) {
 
   return {
     sidebarOpen,
-    activeSection,
+    routePath,
     currentPage,
     layoutInitialized,
     panelOpen,
@@ -343,9 +295,6 @@ export function useVSCodeLayout(initialPath?: string) {
     restorePanelState,
     restoreRouteState,
     setView,
-    initObserver,
-    openSection,
-    initHomePanels,
     setSidebarWidth,
     persistSidebarWidth,
     setPanelHeight,
