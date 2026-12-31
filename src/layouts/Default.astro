@@ -187,7 +187,7 @@ const shouldRegisterServiceWorker = import.meta.env.PROD && !IS_BASE_DEPLOY
   </head>
   <body>
     <a href="#editor" class="skip-to-content">Skip to content</a>
-    <AnnouncementBanner client:load />
+    <AnnouncementBanner client:idle />
     <slot />
     <CookieConsent client:idle />
   </body>

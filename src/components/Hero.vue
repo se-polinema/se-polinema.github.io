@@ -35,7 +35,7 @@
             </div>
             <div class="flex items-center gap-2 border-l border-primary/15 dark:border-gray-600 pl-6">
               <img
-                :src="withBase('/images/logo-polinema.png')"
+                :src="withBase('/images/logo-polinema-small.png')"
                 alt="Politeknik Negeri Malang"
                 class="h-6 w-auto opacity-70"
               />
