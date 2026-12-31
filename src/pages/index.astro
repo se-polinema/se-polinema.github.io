@@ -1,6 +1,7 @@
 ---
 import VSCodeLayout from '../layouts/VSCodeLayout.astro'
 import Hero from '../components/Hero.vue'
+import AboutPage from '../components/AboutPage.vue'
 import Research from '../components/Research.vue'
 import Projects from '../components/Projects.vue'
 import Books from '../components/Books.vue'
@@ -135,6 +136,9 @@ const organizationJsonLd = {
   <div id="panel-hero" data-home-panel="hero" role="tabpanel" aria-labelledby="tab-hero">
     <Hero client:load researchers={labStats.researchers} focusAreas={labStats.focusAreas} publications={labStats.publications} />
   </div>
+  <div id="panel-about" data-home-panel="about" role="tabpanel" aria-labelledby="tab-about" data-inactive>
+    <AboutPage client:visible embedded />
+  </div>
   <div id="panel-research" data-home-panel="research" role="tabpanel" aria-labelledby="tab-research" data-inactive>
     <Research client:visible />
   </div>
@@ -179,5 +183,10 @@ const organizationJsonLd = {
 <style is:global>
   [data-home-panel][data-inactive] {
     display: none;
+  }
+
+  /* A tab holds one section, so it needs less air than a long scrolling page. */
+  [data-home-panel] section:not(#hero) {
+    padding-block: 3rem;
   }
 </style>
