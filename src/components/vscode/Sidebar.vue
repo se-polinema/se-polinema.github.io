@@ -18,7 +18,7 @@
       sidebarOpen ? 'w-64' : layoutInitialized ? 'w-0' : 'w-0 lg:w-64',
       isResizing ? '' : 'transition-[width] duration-200',
       isMobile && layoutInitialized
-        ? 'fixed top-7 bottom-6 left-12 z-40 shadow-2xl max-w-[85vw]'
+        ? 'fixed top-7 bottom-6 left-10 sm:left-12 z-40 shadow-2xl max-w-[85vw]'
         : 'relative z-20',
     ]"
     :style="sidebarOpen && layoutInitialized ? { width: sidebarWidth + 'px' } : {}"
@@ -397,7 +397,7 @@ interface FileItem {
 const fileTree: FileItem[] = [
   { id: 'index',           name: 'index.html',      ext: 'html', type: 'file',   sectionId: 'hero',         pageId: 'home',         indent: 1, href: '/' },
   { id: 'src',             name: 'src/',             ext: '',     type: 'folder', sectionId: '',             pageId: '',             indent: 1, href: '' },
-  { id: 'about',           name: 'about.md',         ext: 'md',   type: 'file',   sectionId: '',             pageId: 'about',        indent: 2, href: '/about' },
+  { id: 'about',           name: 'about.md',         ext: 'md',   type: 'file',   sectionId: 'about',             pageId: 'about',        indent: 2, href: '/about' },
   { id: 'research',        name: 'research.json',    ext: 'json', type: 'file',   sectionId: 'research',     pageId: 'research',     indent: 2, href: '/research' },
   { id: 'projects',        name: 'projects.json',    ext: 'json', type: 'file',   sectionId: 'projects',     pageId: 'projects',     indent: 2, href: '/projects' },
   { id: 'showcase',        name: 'showcase.json',    ext: 'json', type: 'file',   sectionId: '',             pageId: 'showcase',     indent: 2, href: '/showcase' },

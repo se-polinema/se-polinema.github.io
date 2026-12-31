@@ -1,7 +1,7 @@
 <template>
   <aside
-    class="relative z-30 flex flex-col items-center py-2 flex-shrink-0 pointer-events-auto"
-    style="width: 48px; background: var(--color-vscode-activitybar);"
+    class="relative z-30 flex flex-col items-center py-2 flex-shrink-0 pointer-events-auto w-10 sm:w-12"
+    style="background: var(--color-vscode-activitybar);"
     aria-label="Activity Bar"
   >
     <!-- Scrolls independently (min-h-0 lets it actually shrink instead of
@@ -283,6 +283,13 @@ onMounted(() => {
   .activity-btn svg {
     width: 18px;
     height: 18px;
+  }
+}
+
+@media (max-width: 639px) {
+  .activity-btn {
+    width: 40px;
+    height: 44px;
   }
 }
 </style>
