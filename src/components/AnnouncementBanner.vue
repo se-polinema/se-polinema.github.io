@@ -1,8 +1,11 @@
 <template>
-  <Teleport to="body">
+  <!-- Rendered only after mount: a Teleport in the server output makes this
+       island hydrate against neighbouring body elements, and the banner then
+       disappears or never shows. -->
+  <Teleport v-if="mounted" to="body">
     <Transition name="dialog-fade">
       <div
-        v-if="isVisible && mounted"
+        v-if="isVisible"
         class="vscode-dialog-overlay"
         role="dialog"
         aria-modal="true"
@@ -110,7 +113,6 @@ const panelEl = ref<HTMLElement | null>(null)
 const closeBtn = ref<HTMLButtonElement | null>(null)
 const config = ref<AnnouncementConfig | null>(null)
 
-let channel: { unsubscribe: () => void } | null = null
 let expiryTimer: ReturnType<typeof setTimeout> | null = null
 
 function clearExpiryTimer() {
@@ -138,10 +140,8 @@ function rowToConfig(row: AnnouncementRow): AnnouncementConfig {
 }
 
 // Re-derives locallyDismissed from localStorage for whatever row is
-// current, rather than the caller guessing: a Realtime event can fire for
-// a row that has nothing to do with what's currently dismissed, so this
-// must never be reset unconditionally (that would re-pop an already-
-// dismissed banner just because some unrelated row changed).
+// current, rather than the caller guessing, so a
+// refetch never re-pops an already-dismissed banner.
 function syncDismissedState() {
   locallyDismissed.value = false
   try {
@@ -156,22 +156,26 @@ async function fetchActive() {
   clearExpiryTimer()
 
   try {
-    const { supabase } = await import('../lib/supabase')
-    const { data } = await supabase
-      .schema('se')
-      .from('announcements')
-      .select('*')
-      .eq('active', true)
-      .or(`end_date.is.null,end_date.gt.${new Date().toISOString()}`)
-      .order('created_at', { ascending: false })
+    // Plain REST instead of the Supabase client: this runs on every page, and
+    // reading public rows does not justify loading the whole library.
+    const query = new URLSearchParams({
+      select: '*',
+      active: 'eq.true',
+      or: `(end_date.is.null,end_date.gt.${new Date().toISOString()})`,
+      order: 'created_at.desc',
+    })
+    const res = await fetch(`${import.meta.env.PUBLIC_SUPABASE_URL}/rest/v1/announcements?${query}`, {
+      headers: { apikey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY, 'Accept-Profile': 'se' },
+    })
+    if (!res.ok) throw new Error(`announcements: ${res.status}`)
+    const data = await res.json()
 
     const rows = (data ?? []) as AnnouncementRow[]
     const row = rows.find((r) => isInDateRange(rowToConfig(r))) ?? null
     config.value = row ? rowToConfig(row) : null
     syncDismissedState()
 
-    // Realtime only fires on row *changes*: it will never fire purely
-    // because the clock crosses end_date. Without this timer, a tab left
+    // Without this timer, a tab left
     // open past expiration would keep showing an announcement the RLS
     // policy (and every other viewer) has already stopped serving.
     if (row?.end_date) {
@@ -264,26 +268,10 @@ onMounted(async () => {
 
   await fetchActive()
   if (isVisible.value) focusPanel()
-
-  try {
-    const { supabase } = await import('../lib/supabase')
-    channel = supabase
-      .channel('se-announcements')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'se', table: 'announcements' },
-        () => fetchActive(),
-      )
-      .subscribe()
-  } catch {
-    // Realtime unavailable: the banner still works via the initial fetch,
-    // it just won't update live in an already-open tab.
-  }
 })
 
 onUnmounted(() => {
   clearExpiryTimer()
-  channel?.unsubscribe()
 })
 
 watch(lang, () => {

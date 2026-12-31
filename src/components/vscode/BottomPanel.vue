@@ -184,7 +184,7 @@
       >
         <h4 class="font-mono text-[12px] text-[color:var(--color-vscode-chrome-fg)] mb-1">{{ t.newsletter.heading }}</h4>
         <p class="font-mono text-[11px] text-[color:var(--color-vscode-chrome-fg-muted)] leading-relaxed mb-3">{{ t.newsletter.description }}</p>
-        <NewsletterForm compact :showInterests="false" :minimal="true" />
+        <NewsletterForm v-if="newsletterOpened" compact :showInterests="false" :minimal="true" />
       </div>
 
     </div>
@@ -192,12 +192,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
 import { useVSCodeLayout } from '../../composables/useVSCodeLayout'
 import { useI18n } from '../../composables/useI18n'
 import { useDragResize } from '../../composables/useDragResize'
 import { withBase } from '../../lib/paths'
-import NewsletterForm from '../NewsletterForm.vue'
 import ObfuscatedEmail from '../ObfuscatedEmail.vue'
 import { LAB_EMAIL_ENCODED } from '../../utils/email'
 
@@ -207,6 +206,14 @@ const {
   setPanelHeight, persistPanelHeight, panelMaxHeight,
 } = useVSCodeLayout()
 const { t } = useI18n()
+
+// The form pulls in Supabase and Cloudflare Turnstile, so load it only once
+// its tab has been opened, then keep it mounted.
+const NewsletterForm = defineAsyncComponent(() => import('../NewsletterForm.vue'))
+const newsletterOpened = ref(false)
+watch(activePanelTab, (tab) => {
+  if (tab === 'newsletter') newsletterOpened.value = true
+}, { immediate: true })
 
 const {
   dragging: isResizing,

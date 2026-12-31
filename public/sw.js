@@ -1,15 +1,9 @@
-const CACHE_NAME = 'se-lab-v4'
+const CACHE_NAME = 'se-lab-v5'
 
+// Keep this short: every entry is downloaded on a visitor's first page view.
+// Other pages are cached as they are visited.
 const PRECACHE_URLS = [
   '/',
-  '/blog/',
-  '/decks/',
-  '/projects/',
-  '/publications/',
-  '/researchers/',
-  '/books/',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
   '/favicon.ico',
 ]
 
