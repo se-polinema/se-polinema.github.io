@@ -189,6 +189,16 @@ const { title, description, image, type, lang } = Astro.props
   margin-left: 52px;
 }
 
+/* Phones have no width to spare for line numbers. */
+@media (max-width: 639px) {
+  .editor-gutter {
+    display: none;
+  }
+  .editor-body {
+    margin-left: 0;
+  }
+}
+
 /* ─── Heading hash prefixes (WYSIWYG markdown style) ─── */
 .editor-body h1:not([class]),
 .editor-body h2:not([class]),

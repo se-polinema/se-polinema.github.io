@@ -143,9 +143,9 @@ export function useVSCodeLayout(initialPath?: string) {
     if (savedPanelOpen !== null) {
       panelOpen.value = savedPanelOpen === 'true'
     } else {
-      // No stored preference yet (first-ever visit), so fall back to the
-      // same width-based default the sync init block used to apply.
-      panelOpen.value = !isMobile.value
+      // First visit: keep the panel closed so it does not take a fifth of
+      // the screen from the content.
+      panelOpen.value = false
     }
 
     const savedPanelTab = localStorage.getItem('se-lab-panel-tab')
@@ -284,6 +284,12 @@ export function useVSCodeLayout(initialPath?: string) {
   // Applies the URL hash to the home panels and follows Back/Forward. Call
   // post-hydration only, like restoreRouteState().
   function initHomePanels() {
+    // The chrome islands sit above the panels in the HTML and can mount before
+    // the parser has reached them.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHomePanels, { once: true })
+      return
+    }
     if (homePanelsInit || !document.querySelector('[data-home-panel]')) return
     homePanelsInit = true
 
