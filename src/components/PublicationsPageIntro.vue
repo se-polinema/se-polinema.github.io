@@ -1,12 +1,14 @@
 <template>
-  <div class="mb-10">
-    <h1>{{ t.publications.archiveHeading }}</h1>
-    <p class="text-neutral-500 dark:text-gray-400 text-sm mt-1">{{ t.publications.archiveDescription }}</p>
-    <p v-if="formattedDate" class="text-neutral-400 dark:text-gray-500 text-xs mt-2">{{ t.publications.lastUpdated }}: {{ formattedDate }}</p>
-  </div>
+  <PageHeader :label="t.publications.label" :title="t.publications.archiveHeading">
+    <template #intro>
+      {{ t.publications.archiveDescription }}
+      <span v-if="formattedDate" class="mt-2 block text-xs text-neutral-400 dark:text-gray-500">{{ t.publications.lastUpdated }}: {{ formattedDate }}</span>
+    </template>
+  </PageHeader>
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
 

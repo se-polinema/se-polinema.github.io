@@ -232,7 +232,7 @@ const relatedItems: RelatedContentItem[] = scored.map((item) => {
         function setupDiagrams() {
           document.querySelectorAll<HTMLElement>('div.plantuml-diagram').forEach((wrapper) => {
             const svg = wrapper.querySelector<SVGElement>('svg.plantuml-svg')
-            if (!svg) return
+            if (!svg || wrapper.querySelector('.plantuml-expand-btn')) return
 
             const btn = document.createElement('button')
             btn.className = 'plantuml-expand-btn'
@@ -275,7 +275,11 @@ const relatedItems: RelatedContentItem[] = scored.map((item) => {
         }
 
         function initModal() {
-          if (modal) return
+          if (modal) {
+            // A client-side navigation replaced <body> and dropped the modal.
+            if (!modal.isConnected) document.body.appendChild(modal)
+            return
+          }
 
           modal = document.createElement('div')
           modal.className = 'plantuml-modal'
@@ -385,11 +389,9 @@ const relatedItems: RelatedContentItem[] = scored.map((item) => {
         }
 
         // ── Boot ──────────────────────────────────────────────────────────
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', setupDiagrams)
-        } else {
-          setupDiagrams()
-        }
+        // This module runs once; page-load also fires after client-side navigation.
+        document.addEventListener('astro:page-load', setupDiagrams)
+        document.addEventListener('astro:before-swap', () => closeModal())
       </script>
     </div>
     <TableOfContents client:load />

@@ -1,7 +1,6 @@
 <template>
-  <div class="px-8 py-5">
-    <h1>{{ heading }}</h1>
-    <p class="text-neutral-500 dark:text-gray-400 text-sm mt-1 mb-8">{{ description }}</p>
+  <div class="page-shell">
+    <PageHeader :label="t.nav.blog" :title="heading" :intro="description" />
 
     <div v-if="isLoading" class="text-center py-20">
       <p class="text-neutral-400 dark:text-gray-500">{{ t.blog.loading }}</p>
@@ -54,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { useVSCodeLayout } from '../composables/useVSCodeLayout'
