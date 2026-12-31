@@ -45,9 +45,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useAuth } from '../../composables/useAuth'
 import { useI18n } from '../../composables/useI18n'
+import { useVSCodeLayout } from '../../composables/useVSCodeLayout'
 import { withBase } from '../../lib/paths'
 
 const { user, ready, signOut } = useAuth()
@@ -56,12 +57,16 @@ const { t } = useI18n()
 const signingOut = ref(false)
 
 // Mirrors AuthForm.vue's `?redirect=` convention so signing in from anywhere
-// in the chrome returns the user to the page they were on. Guarded because
-// StatusBar (this component's parent) is client:load, so this setup() also
-// runs server-side during SSR, where `window` doesn't exist.
-const signInHref = typeof window !== 'undefined'
-  ? withBase(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
-  : withBase('/login')
+// in the chrome returns the user to the page they were on.
+const { routePath, restoreRouteState } = useVSCodeLayout()
+const mounted = ref(false)
+const signInHref = computed(() =>
+  withBase(mounted.value && routePath.value ? `/login?redirect=${encodeURIComponent(routePath.value)}` : '/login'),
+)
+onMounted(() => {
+  mounted.value = true
+  restoreRouteState()
+})
 
 const displayName = computed(() => {
   const meta = user.value?.user_metadata as Record<string, string> | undefined

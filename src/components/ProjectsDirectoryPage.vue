@@ -1,13 +1,6 @@
 <template>
-  <div class="px-8 py-5">
-    <!-- Heading -->
-    <div class="section-label mb-2">{{ t.projects.label }}</div>
-    <h1 class="font-serif text-2xl md:text-3xl font-bold text-primary dark:text-gray-100 leading-tight mb-2">
-      {{ t.projects.archiveHeading }}
-    </h1>
-    <p class="text-neutral-500 dark:text-gray-400 text-sm leading-relaxed max-w-2xl mb-8">
-      {{ t.projects.archiveDescription }}
-    </p>
+  <div class="page-shell">
+    <PageHeader :label="t.projects.label" :title="t.projects.archiveHeading" :intro="t.projects.archiveDescription" />
 
     <!-- Filter bar -->
     <div class="flex flex-wrap items-center gap-3 mb-6">
@@ -137,6 +130,7 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { ref, computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'

@@ -37,6 +37,9 @@
 </template>
 
 <script setup lang="ts">
+// The island passes transition:persist down as an attribute. On the root it
+// would be a second element with the same persist id and break page swaps.
+defineOptions({ inheritAttrs: false })
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'

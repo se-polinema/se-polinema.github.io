@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { navigate } from 'astro:transitions/client'
 // Content-only: the Teleport/Transition/backdrop shell, global keyboard
 // shortcuts, and focus trap all live in QuickInputOverlays.vue, which
 // mounts this component (via v-if) only while its "command" mode is
@@ -114,10 +115,9 @@ const sidebarViews: { view: Parameters<typeof setView>[0]; label: string }[] = [
   { view: 'members', label: 'Members' },
 ]
 
-const panelTabs: { id: 'contact' | 'output' | 'quickLinks' | 'newsletter'; label: string }[] = [
+const panelTabs: { id: 'contact' | 'output' | 'newsletter'; label: string }[] = [
   { id: 'contact', label: 'Contact' },
   { id: 'output', label: 'Output' },
-  { id: 'quickLinks', label: 'Quick Links' },
   { id: 'newsletter', label: 'Newsletter' },
 ]
 
@@ -198,7 +198,7 @@ const commands = computed<Command[]>(() => [
     keywords: '',
     section: 'Go to',
     run: () => {
-      window.location.href = withBase(p.href)
+      navigate(withBase(p.href))
     },
   })),
 ])

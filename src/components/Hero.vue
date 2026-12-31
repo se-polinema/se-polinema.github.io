@@ -60,8 +60,7 @@
 
           <div class="flex flex-wrap gap-3 mb-10">
             <a
-              href="#research"
-              @click.prevent="openSection('research')"
+              :href="withBase('/research')"
               class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-primary text-white hover:bg-accent hover:text-primary transition-colors"
             >
               {{ t.hero.cta }}
@@ -69,7 +68,6 @@
             </a>
             <a
               :href="withBase('/about')"
-              @click.prevent="openSection('about')"
               class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-primary dark:text-blue-300 border border-primary/20 dark:border-gray-500 hover:border-primary/50 dark:hover:border-gray-400 transition-colors"
             >
               {{ t.hero.aboutCta }}
@@ -172,7 +170,6 @@
 
 <script setup lang="ts">
 import { useI18n } from "../composables/useI18n";
-import { useVSCodeLayout } from "../composables/useVSCodeLayout";
 import { withBase } from "../lib/paths";
 
 defineProps<{
@@ -182,5 +179,4 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
-const { openSection } = useVSCodeLayout();
 </script>

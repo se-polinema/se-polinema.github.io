@@ -1,12 +1,7 @@
 <template>
-  <section id="research" class="py-20 md:py-32 bg-white dark:bg-gray-900">
-    <div class="section-container">
-      <div class="relative overflow-hidden mb-16">
-        <div class="section-label">{{ t.research.label }}</div>
-        <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-primary dark:text-gray-100 leading-tight">
-          {{ t.research.heading }}
-        </h2>
-      </div>
+  <section id="research" class="bg-white dark:bg-gray-900">
+    <div class="page-shell">
+      <PageHeader as="h2" :label="t.research.label" :title="t.research.heading" />
 
       <div class="grid sm:grid-cols-2 gap-4">
         <a
@@ -56,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import PageHeader from './PageHeader.vue'
 import { useI18n } from '../composables/useI18n'
 import { withBase } from '../lib/paths'
 import researchData from '../data/research.json'

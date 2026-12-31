@@ -56,7 +56,7 @@ const shouldRegisterServiceWorker = import.meta.env.PROD && !IS_BASE_DEPLOY
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html transition:animate="none" lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -154,41 +154,47 @@ const shouldRegisterServiceWorker = import.meta.env.PROD && !IS_BASE_DEPLOY
     }
 
     <script is:inline>
-      (function() {
-        try {
-          var theme = localStorage.getItem('se-lab-theme');
-          if (theme === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else if (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch(e) {}
+      (function () {
+        // A client-side navigation replaces <html>'s attributes with the
+        // server's, so this runs again after every swap.
+        function applyPreferences() {
+          try {
+            var theme = localStorage.getItem('se-lab-theme');
+            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+              document.documentElement.classList.add('dark');
+            }
+          } catch (e) {}
+          try {
+            var lang = localStorage.getItem('se-lab-lang');
+            if (lang === 'en' || lang === 'id') document.documentElement.lang = lang;
+          } catch (e) {}
+          try {
+            var PALETTES = ['compass', 'harbor', 'foundry', 'aurora', 'glacier'];
+            var fromUrl = new URLSearchParams(window.location.search).get('palette');
+            var palette = null;
+            if (fromUrl && PALETTES.indexOf(fromUrl) !== -1) {
+              palette = fromUrl;
+              localStorage.setItem('se-lab-palette', palette);
+            } else {
+              var stored = localStorage.getItem('se-lab-palette');
+              if (stored && PALETTES.indexOf(stored) !== -1) palette = stored;
+            }
+            if (palette && palette !== 'compass') {
+              document.documentElement.setAttribute('data-palette', palette);
+            }
+          } catch (e) {}
+        }
+        applyPreferences();
+        document.addEventListener('astro:after-swap', applyPreferences);
       })();
-      try {
-        const lang = localStorage.getItem('se-lab-lang');
-        if (lang === 'en' || lang === 'id') document.documentElement.lang = lang;
-      } catch {}
-      try {
-        const PALETTES = ['compass', 'harbor', 'foundry', 'aurora', 'glacier'];
-        const fromUrl = new URLSearchParams(window.location.search).get('palette');
-        let palette = null;
-        if (fromUrl && PALETTES.includes(fromUrl)) {
-          palette = fromUrl;
-          localStorage.setItem('se-lab-palette', palette);
-        } else {
-          const stored = localStorage.getItem('se-lab-palette');
-          if (stored && PALETTES.includes(stored)) palette = stored;
-        }
-        if (palette && palette !== 'compass') {
-          document.documentElement.setAttribute('data-palette', palette);
-        }
-      } catch {}
     </script>
   </head>
   <body>
     <a href="#editor" class="skip-to-content">Skip to content</a>
-    <AnnouncementBanner client:idle />
+    <!-- Vue teleports render here; it survives client-side navigation, unlike <body>. -->
+    <div id="overlay-root" transition:persist="overlay-root"></div>
+    <AnnouncementBanner client:idle transition:persist="announcement" transition:persist-props />
     <slot />
-    <CookieConsent client:idle />
+    <CookieConsent client:idle transition:persist="cookie-consent" transition:persist-props />
   </body>
 </html>

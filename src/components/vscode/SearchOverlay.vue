@@ -98,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { navigate } from 'astro:transitions/client'
 // Content-only: the Teleport/Transition/backdrop shell, global keyboard
 // shortcuts, and focus trap all live in QuickInputOverlays.vue, which
 // mounts this component (via v-if) only while its "search" mode is
@@ -239,7 +240,7 @@ function onKeydown(e: KeyboardEvent) {
 
 function navigateTo(href: string) {
   emit('close')
-  window.location.href = withBase(href)
+  navigate(withBase(href))
 }
 
 async function loadIndex() {
