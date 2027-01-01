@@ -24,9 +24,10 @@
           <text :x="layout.radial ? layout.root.x : 14" y="20" :text-anchor="layout.radial ? 'middle' : 'start'" class="drawing-title">
             {{ t.researchMap.drawingTitle }}
           </text>
-          <text :x="layout.radial ? layout.root.x : 14" y="44" :text-anchor="layout.radial ? 'middle' : 'start'" class="drawing-hint">
-            {{ t.researchMap.hint }}
-          </text>
+          <!-- HTML, so a long translation wraps on phones instead of being cut off. -->
+          <foreignObject x="0" y="30" :width="layout.width" height="40">
+            <div class="drawing-hint" :class="{ centred: layout.radial }">{{ t.researchMap.hint }}</div>
+          </foreignObject>
           <g :transform="`translate(0 ${TITLE_HEIGHT})`">
             <g
               v-for="branch in layout.branches"
@@ -189,7 +190,7 @@ const TOPIC_STEP = 64
 const GROUP_GAP = 24
 const AREA_HEIGHT = 88
 // Room for the drawing's own title and instruction.
-const TITLE_HEIGHT = 62
+const TITLE_HEIGHT = 74
 
 // Areas radiate to both sides of the centre. Each area goes to the side with
 // fewer topics so far, which keeps the two columns level.
@@ -382,8 +383,13 @@ function onAreaClick(event: MouseEvent, areaId: string) {
   font-weight: 600;
 }
 .drawing-hint {
-  fill: var(--soft);
+  padding: 0 14px;
+  color: var(--soft);
   font-size: 13px;
+  line-height: 1.4;
+}
+.drawing-hint.centred {
+  text-align: center;
 }
 .edge {
   fill: none;
