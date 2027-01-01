@@ -59,6 +59,20 @@
       "text": "To become a center of excellence in knowledge, technology, and software engineering innovation with global competitiveness, contributing meaningfully to academic, industry, and societal advancement."
     }
   },
+  "researchMap": {
+    "hint": "Select an area or topic to see more.",
+    "empty": "Select an area or topic on the map to see its details here.",
+    "mapLabel": "Map of research areas and topics",
+    "area": "Research area",
+    "topic": "Topic",
+    "topics": "Topics",
+    "researchers": "Researchers",
+    "projects": "Projects",
+    "partOf": "Part of",
+    "openArea": "Open area page",
+    "close": "Close",
+    "none": "None listed yet."
+  },
   "research": {
     "label": "Research Focus",
     "heading": "Five areas of software engineering research",
