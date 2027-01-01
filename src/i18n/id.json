@@ -59,6 +59,25 @@
       "text": "Menjadi pusat unggulan dalam pengembangan ilmu pengetahuan, teknologi, dan inovasi di bidang Rekayasa Perangkat Lunak yang berdaya saing global, dengan kontribusi nyata pada kemajuan akademik, industri, dan masyarakat."
     }
   },
+  "researchMap": {
+    "hint": "Klik atau ketuk bidang atau topik untuk melihat detailnya.",
+    "title": "Bidang Riset",
+    "intro": "Lima bidang riset yang disusun berdasarkan bidang ilmu Rekayasa Perangkat Lunak, bukan berdasarkan teknik atau domain aplikasi. Setiap bidang bercabang menjadi topik spesifik.",
+    "mapLabel": "Peta bidang dan topik riset",
+    "area": "Bidang riset",
+    "topic": "Topik",
+    "topics": "Topik",
+    "researchers": "Peneliti",
+    "projects": "Proyek",
+    "partOf": "Bagian dari",
+    "openArea": "Buka halaman bidang",
+    "close": "Tutup",
+    "none": "Belum ada.",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "fit": "Paskan",
+    "drawingTitle": "Bidang riset SE Lab"
+  },
   "research": {
     "label": "Fokus Riset",
     "heading": "Lima bidang riset rekayasa perangkat lunak",

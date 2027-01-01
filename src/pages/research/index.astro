@@ -1,12 +1,25 @@
 ---
 import VSCodeLayout from '../../layouts/VSCodeLayout.astro'
-import PageHeader from '../../components/PageHeader.vue'
 import JsonLd from '../../components/JsonLd.astro'
-import ResearchAreaTree from '../../components/ResearchAreaTree.astro'
+import ResearchMindMap from '../../components/ResearchMindMap.vue'
 import researchData from '../../data/research.json'
+import { getCollection } from 'astro:content'
+import { getCollectionProjects } from '../../lib/memberWorks'
 
 const origin = Astro.site?.origin ?? 'https://se.polinema.ac.id'
 const pageUrl = new URL(Astro.url.pathname, origin).href
+
+const researchers = (await getCollection('researchers')).sort((a, b) => a.data.name.localeCompare(b.data.name))
+const projects = await getCollectionProjects()
+const areas = researchData.map((area) => ({
+  ...area,
+  researchers: researchers
+    .filter((r) => r.data.streams?.includes(area.id))
+    .map((r) => ({ id: r.id, name: r.data.name })),
+  projects: projects
+    .filter((p) => p.stream === area.id)
+    .map((p) => ({ slug: p.slug!, name: p.name ?? p.repo, nameId: p.nameId })),
+}))
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -33,25 +46,5 @@ const jsonLd = {
   description="How the Software Engineering Laboratory's research is organized: five areas, each with a set of topics."
 >
   <JsonLd slot="head" data={jsonLd} />
-  <div class="page-shell bilingual-post">
-    <PageHeader>
-      <Fragment slot="label"><span lang="en">Research</span><span lang="id">Riset</span></Fragment>
-      <Fragment slot="title"><span lang="en">Research Areas</span><span lang="id">Bidang Riset</span></Fragment>
-      <Fragment slot="intro">
-        <span lang="en">
-          Five areas, organized around Software Engineering knowledge areas rather than by
-          technique or domain. Each area branches into specific topics.
-        </span>
-        <span lang="id">
-          Lima bidang riset yang disusun berdasarkan bidang ilmu Rekayasa Perangkat Lunak,
-          bukan berdasarkan teknik atau domain aplikasi. Setiap bidang bercabang menjadi
-          topik spesifik.
-        </span>
-      </Fragment>
-    </PageHeader>
-
-    <div class="mb-10 not-prose">
-      <ResearchAreaTree areas={researchData} mode="all" />
-    </div>
-  </div>
+  <ResearchMindMap client:load areas={areas} />
 </VSCodeLayout>

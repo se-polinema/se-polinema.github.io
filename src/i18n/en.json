@@ -59,6 +59,25 @@
       "text": "To become a center of excellence in knowledge, technology, and software engineering innovation with global competitiveness, contributing meaningfully to academic, industry, and societal advancement."
     }
   },
+  "researchMap": {
+    "hint": "Click or tap an area or topic to see its details.",
+    "title": "Research Areas",
+    "intro": "Five areas, organized around Software Engineering knowledge areas rather than by technique or domain. Each area branches into specific topics.",
+    "mapLabel": "Map of research areas and topics",
+    "area": "Research area",
+    "topic": "Topic",
+    "topics": "Topics",
+    "researchers": "Researchers",
+    "projects": "Projects",
+    "partOf": "Part of",
+    "openArea": "Open area page",
+    "close": "Close",
+    "none": "None listed yet.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "drawingTitle": "SE Lab research areas"
+  },
   "research": {
     "label": "Research Focus",
     "heading": "Five areas of software engineering research",
