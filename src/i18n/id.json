@@ -59,6 +59,20 @@
       "text": "Menjadi pusat unggulan dalam pengembangan ilmu pengetahuan, teknologi, dan inovasi di bidang Rekayasa Perangkat Lunak yang berdaya saing global, dengan kontribusi nyata pada kemajuan akademik, industri, dan masyarakat."
     }
   },
+  "researchMap": {
+    "hint": "Pilih bidang atau topik untuk melihat selengkapnya.",
+    "empty": "Pilih bidang atau topik pada peta untuk melihat detailnya di sini.",
+    "mapLabel": "Peta bidang dan topik riset",
+    "area": "Bidang riset",
+    "topic": "Topik",
+    "topics": "Topik",
+    "researchers": "Peneliti",
+    "projects": "Proyek",
+    "partOf": "Bagian dari",
+    "openArea": "Buka halaman bidang",
+    "close": "Tutup",
+    "none": "Belum ada."
+  },
   "research": {
     "label": "Fokus Riset",
     "heading": "Lima bidang riset rekayasa perangkat lunak",
