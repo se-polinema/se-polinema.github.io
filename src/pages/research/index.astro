@@ -46,7 +46,5 @@ const jsonLd = {
   description="How the Software Engineering Laboratory's research is organized: five areas, each with a set of topics."
 >
   <JsonLd slot="head" data={jsonLd} />
-  <div class="page-shell max-w-7xl">
-    <ResearchMindMap client:load areas={areas} />
-  </div>
+  <ResearchMindMap client:load areas={areas} />
 </VSCodeLayout>

@@ -1,109 +1,92 @@
 <template>
-  <div class="stage @container" @keydown.escape="clear">
-    <div class="window-bar">
-      <span class="dot bg-[#ff5f57]" /><span class="dot bg-[#febc2e]" /><span class="dot bg-[#28c840]" />
-      <span class="ml-2">research.svg</span>
-    </div>
+  <div
+    ref="preview"
+    class="svg-preview"
+    :class="{ wide: layout.radial }"
+    :style="{ height: layout.radial && editorHeight ? `${editorHeight}px` : undefined }"
+    @keydown.escape="clear"
+  >
+    <h1 class="sr-only">{{ t.researchMap.title }}</h1>
+    <p class="sr-only">{{ t.researchMap.intro }}</p>
 
-    <header class="flex flex-col gap-4 px-5 pt-5 @2xl:px-8 @4xl:flex-row @4xl:items-end @4xl:justify-between">
-      <div>
-      <p class="eyebrow">{{ t.researchMap.label }}</p>
-      <h1 class="title">{{ t.researchMap.title }}</h1>
-      <p class="intro">{{ t.researchMap.intro }}</p>
-      </div>
-      <dl class="stats">
-        <div v-for="stat in stats" :key="stat.label">
-          <dt>{{ stat.label }}</dt>
-          <dd>{{ stat.value }}</dd>
-        </div>
-      </dl>
-    </header>
-
-    <p class="hint">{{ t.researchMap.hint }}</p>
-
-    <div class="grid items-start gap-6 p-3 @2xl:p-6 @6xl:grid-cols-[minmax(0,1fr)_18rem]">
-      <div ref="canvas" class="min-w-0">
-        <!-- Drawn at its real pixel size once mounted, so text is never scaled. -->
+    <div class="viewer">
+      <div ref="stage" class="checkerboard" @click.self="clear">
         <svg
-          :width="layout.width"
-          :height="layout.height"
-          :viewBox="`0 0 ${layout.width} ${layout.height}`"
-          class="mind-map mx-auto block h-auto max-w-full"
+          :width="layout.width * zoom"
+          :height="layout.fullHeight * zoom"
+          :viewBox="`0 0 ${layout.width} ${layout.fullHeight}`"
+          class="drawing"
           :class="{ 'has-selection': selected }"
           role="group"
           :aria-label="t.researchMap.mapLabel"
           @click.self="clear"
         >
-          <g
-            v-for="branch in layout.branches"
-            :key="branch.area.id"
-            class="branch"
-            :class="{ dimmed: selected && selected.areaId !== branch.area.id, lit: selected?.areaId === branch.area.id }"
-            :style="{ '--area': branch.color.fill, '--line': branch.color.line }"
-          >
-            <path :d="branch.trunk" class="glow" />
-            <path :d="branch.trunk" class="edge edge-trunk" pathLength="1" />
-            <g v-for="item in branch.topics" :key="item.id">
-              <path :d="item.edge" class="edge" pathLength="1" />
-              <path :d="item.edge" class="flow" />
-              <circle :cx="item.joint.x" :cy="item.joint.y" r="3.5" class="joint" />
-            </g>
-
-            <a
-              :href="withBase(`/research/${branch.area.id}`)"
-              class="node node-area"
-              :class="{ active: selected?.areaId === branch.area.id && !selected.topicId }"
-              :aria-current="selected?.areaId === branch.area.id && !selected.topicId ? 'true' : undefined"
-              @click="onAreaClick($event, branch.area.id)"
-              @keydown.space.prevent="select(branch.area.id)"
-            >
-              <rect v-bind="branch.box" rx="14" />
-              <foreignObject v-bind="branch.box">
-                <div class="label label-area">
-                  <span>{{ name(branch.area) }}</span>
-                  <small>{{ branch.area.topics.length }} {{ t.researchMap.topics }}</small>
-                </div>
-              </foreignObject>
-            </a>
-
+          <text :x="layout.radial ? layout.root.x : 14" y="20" :text-anchor="layout.radial ? 'middle' : 'start'" class="drawing-title">
+            {{ t.researchMap.drawingTitle }}
+          </text>
+          <g :transform="`translate(0 ${TITLE_HEIGHT})`">
             <g
-              v-for="item in branch.topics"
-              :key="item.id"
-              class="node node-topic"
-              :class="{
-                active: selected?.topicId === item.id,
-                faded: selected?.areaId === branch.area.id && selected.topicId && selected.topicId !== item.id,
-              }"
-              role="button"
-              tabindex="0"
-              :aria-pressed="selected?.topicId === item.id"
-              @click="select(branch.area.id, item.id)"
-              @keydown.enter.prevent="select(branch.area.id, item.id)"
-              @keydown.space.prevent="select(branch.area.id, item.id)"
+              v-for="branch in layout.branches"
+              :key="branch.area.id"
+              class="branch"
+              :class="{ dimmed: selected && selected.areaId !== branch.area.id, lit: selected?.areaId === branch.area.id }"
             >
-              <rect v-bind="item.box" rx="10" />
-              <foreignObject v-bind="item.box">
-                <div class="label">{{ name(item) }}</div>
-              </foreignObject>
-            </g>
-          </g>
+              <path :d="branch.trunk" class="edge" />
+              <path v-for="item in branch.topics" :key="item.id" :d="item.edge" class="edge" />
 
-          <g class="root" @click="clear">
-            <circle :cx="layout.root.x" :cy="layout.root.y" :r="layout.root.r + 10" class="ring" />
-            <circle :cx="layout.root.x" :cy="layout.root.y" :r="layout.root.r" class="core" />
-            <text :x="layout.root.x" :y="layout.root.y" text-anchor="middle" dominant-baseline="central">SE Lab</text>
+              <a
+                :href="withBase(`/research/${branch.area.id}`)"
+                class="node node-area"
+                :class="{ active: selected?.areaId === branch.area.id && !selected.topicId }"
+                :aria-current="selected?.areaId === branch.area.id && !selected.topicId ? 'true' : undefined"
+                @click="onAreaClick($event, branch.area.id)"
+                @keydown.space.prevent="select(branch.area.id)"
+              >
+                <rect v-bind="branch.box" rx="4" />
+                <foreignObject v-bind="branch.box">
+                  <div class="label label-area">{{ name(branch.area) }}</div>
+                </foreignObject>
+              </a>
+
+              <g
+                v-for="item in branch.topics"
+                :key="item.id"
+                class="node node-topic"
+                :class="{ active: selected?.topicId === item.id }"
+                role="button"
+                tabindex="0"
+                :aria-pressed="selected?.topicId === item.id"
+                @click="select(branch.area.id, item.id)"
+                @keydown.enter.prevent="select(branch.area.id, item.id)"
+                @keydown.space.prevent="select(branch.area.id, item.id)"
+              >
+                <rect v-bind="item.box" rx="4" />
+                <foreignObject v-bind="item.box">
+                  <div class="label">{{ name(item) }}</div>
+                </foreignObject>
+              </g>
+            </g>
+
+            <g class="root" @click="clear">
+              <rect :x="layout.root.x - layout.root.r" :y="layout.root.y - 20" :width="layout.root.r * 2" height="40" rx="4" />
+              <text :x="layout.root.x" :y="layout.root.y" text-anchor="middle" dominant-baseline="central">SE Lab</text>
+            </g>
           </g>
         </svg>
       </div>
 
-      <aside
-        ref="panel"
-        class="detail @6xl:sticky @6xl:top-4"
-        aria-live="polite"
-      >
+      <div v-if="layout.radial" class="zoom">
+        <button type="button" :aria-label="t.researchMap.zoomOut" @click="zoomBy(-0.1)">−</button>
+        <span>{{ Math.round(zoom * 100) }}%</span>
+        <button type="button" :aria-label="t.researchMap.zoomIn" @click="zoomBy(0.1)">+</button>
+        <button type="button" class="fit" @click="manualZoom = null">{{ t.researchMap.fit }}</button>
+      </div>
+    </div>
+
+    <aside v-if="area" ref="panel" class="detail" aria-live="polite">
         <template v-if="area">
           <div class="mb-2 flex items-start justify-between gap-3">
-            <div class="eyebrow">{{ topic ? t.researchMap.topic : t.researchMap.area }}</div>
+            <div class="kind">{{ topic ? t.researchMap.topic : t.researchMap.area }}</div>
             <button type="button" class="close" @click="clear">
               {{ t.researchMap.close }} ×
             </button>
@@ -118,7 +101,7 @@
           </template>
 
           <template v-else>
-            <p class="mt-2 leading-relaxed text-slate-300">
+            <p class="mt-2 leading-relaxed">
               {{ lang === 'id' ? area.tagline.id : area.tagline.en }}
             </p>
 
@@ -152,9 +135,7 @@
             </a>
           </template>
         </template>
-        <p v-else class="muted">{{ t.researchMap.empty }}</p>
-      </aside>
-    </div>
+    </aside>
   </div>
 </template>
 
@@ -187,25 +168,6 @@ const { t, lang } = useI18n()
 
 const name = (item: Named) => (lang.value === 'id' ? item.name.id : item.name.en)
 
-// `fill` carries white text, `line` stands out on the dark canvas.
-const COLORS = [
-  { fill: '#1d4ed8', line: '#60a5fa' },
-  { fill: '#b45309', line: '#fbbf24' },
-  { fill: '#0f766e', line: '#2dd4bf' },
-  { fill: '#6d28d9', line: '#a78bfa' },
-  { fill: '#be123c', line: '#fb7185' },
-]
-
-const stats = computed(() => {
-  const unique = (values: string[]) => new Set(values).size
-  return [
-    { label: t.value.researchMap.areas, value: props.areas.length },
-    { label: t.value.researchMap.topics, value: props.areas.reduce((sum, a) => sum + a.topics.length, 0) },
-    { label: t.value.researchMap.researchers, value: unique(props.areas.flatMap((a) => a.researchers.map((r) => r.id))) },
-    { label: t.value.researchMap.projects, value: unique(props.areas.flatMap((a) => a.projects.map((p) => p.slug))) },
-  ]
-})
-
 // A horizontal S-curve between two points.
 const curve = (x1: number, y1: number, x2: number, y2: number) => {
   const mid = Math.round((x1 + x2) / 2)
@@ -214,20 +176,22 @@ const curve = (x1: number, y1: number, x2: number, y2: number) => {
 
 // Below this canvas width the two-sided map has no room for its labels.
 const RADIAL_MIN_WIDTH = 820
-const TOPIC_HEIGHT = 58
-const TOPIC_STEP = 68
+const TOPIC_HEIGHT = 54
+const TOPIC_STEP = 64
 const GROUP_GAP = 24
-const AREA_HEIGHT = 92
+const AREA_HEIGHT = 88
+// Room for the drawing's own title.
+const TITLE_HEIGHT = 44
 
 // Areas radiate to both sides of the centre. Each area goes to the side with
 // fewer topics so far, which keeps the two columns level.
 function radialLayout(available: number) {
   const width = Math.min(Math.round(available), 1100)
-  const sides: { area: Area; color: (typeof COLORS)[number] }[][] = [[], []]
+  const sides: { area: Area }[][] = [[], []]
   const counts = [0, 0]
-  props.areas.forEach((area, index) => {
+  props.areas.forEach((area) => {
     const side = counts[0] <= counts[1] ? 0 : 1
-    sides[side].push({ area, color: COLORS[index % COLORS.length] })
+    sides[side].push({ area })
     counts[side] += area.topics.length
   })
 
@@ -246,7 +210,7 @@ function radialLayout(available: number) {
     // Mirrors an x position for the left-hand side.
     const x = (value: number, boxWidth = 0) => (right ? value : 2 * root.x - value - boxWidth)
     let y = Math.round((height - sideHeight(side)) / 2)
-    return side.map(({ area, color }) => {
+    return side.map(({ area }) => {
       const groupHeight = area.topics.length * TOPIC_STEP
       const centre = y + groupHeight / 2
       const box: Box = { x: x(areaStart, areaWidth), y: centre - AREA_HEIGHT / 2, width: areaWidth, height: AREA_HEIGHT }
@@ -260,7 +224,7 @@ function radialLayout(available: number) {
         }
       })
       y += groupHeight + GROUP_GAP
-      return { area, color, box, topics, trunk: curve(x(root.x + root.r), root.y, x(areaStart), centre) }
+      return { area, box, topics, trunk: curve(x(root.x + root.r), root.y, x(areaStart), centre) }
     })
   })
   return { width, height, root, branches }
@@ -271,7 +235,7 @@ function treeLayout(available: number) {
   const width = Math.max(Math.round(available), 260)
   const root = { x: 44, y: 44, r: 30 }
   let y = 98
-  const branches = props.areas.map((area, index) => {
+  const branches = props.areas.map((area) => {
     const box: Box = { x: 30, y, width: width - 31, height: 78 }
     const areaBottom = y + box.height
     y = areaBottom + 10
@@ -284,7 +248,6 @@ function treeLayout(available: number) {
     y += GROUP_GAP
     return {
       area,
-      color: COLORS[index % COLORS.length],
       box,
       topics,
       trunk: `M14,${root.y} V${box.y + box.height / 2} H30`,
@@ -293,21 +256,44 @@ function treeLayout(available: number) {
   return { width, height: y, root, branches }
 }
 
-const canvas = ref<HTMLElement | null>(null)
-const canvasWidth = ref(900)
+// The preview fills the editor. Both are measured after mount.
+const preview = ref<HTMLElement | null>(null)
+const stage = ref<HTMLElement | null>(null)
+const previewWidth = ref(960)
+const editorHeight = ref(0)
+const stageSize = ref({ width: 960, height: 640 })
 let observer: ResizeObserver | undefined
 
 onMounted(() => {
-  observer = new ResizeObserver(([entry]) => {
-    canvasWidth.value = Math.floor(entry.contentRect.width)
+  const editor = document.getElementById('editor')
+  observer = new ResizeObserver(() => {
+    if (preview.value) previewWidth.value = preview.value.clientWidth
+    if (stage.value) stageSize.value = { width: stage.value.clientWidth, height: stage.value.clientHeight }
+    if (editor) editorHeight.value = editor.clientHeight
   })
-  if (canvas.value) observer.observe(canvas.value)
+  for (const el of [editor, preview.value, stage.value]) if (el) observer.observe(el)
 })
 onBeforeUnmount(() => observer?.disconnect())
 
-const layout = computed(() =>
-  canvasWidth.value >= RADIAL_MIN_WIDTH ? radialLayout(canvasWidth.value) : treeLayout(canvasWidth.value),
-)
+// Based on the whole preview, so opening the details panel never rearranges it.
+const layout = computed(() => {
+  const available = previewWidth.value - 48
+  const drawing = available >= RADIAL_MIN_WIDTH ? radialLayout(available) : treeLayout(available)
+  return { ...drawing, radial: available >= RADIAL_MIN_WIDTH, fullHeight: drawing.height + TITLE_HEIGHT }
+})
+
+// Fit the window, but never shrink the labels below a readable size.
+const fitZoom = computed(() => {
+  if (!layout.value.radial) return 1
+  const { width, height } = stageSize.value
+  return Math.max(0.85, Math.min(1, (width - 32) / layout.value.width, (height - 32) / layout.value.fullHeight))
+})
+const manualZoom = ref<number | null>(null)
+const zoom = computed(() => manualZoom.value ?? fitZoom.value)
+
+function zoomBy(step: number) {
+  manualZoom.value = Math.min(2, Math.max(0.5, Math.round((zoom.value + step) * 20) / 20))
+}
 
 const selected = ref<{ areaId: string; topicId?: string } | null>(null)
 const area = computed(() => props.areas.find((a) => a.id === selected.value?.areaId))
@@ -317,7 +303,7 @@ const panel = ref<HTMLElement | null>(null)
 async function select(areaId: string, topicId?: string) {
   selected.value = { areaId, topicId }
   await nextTick()
-  // Below the map on narrow screens, so bring it into view.
+  // Below the drawing on narrow screens, so bring it into view.
   panel.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 
@@ -334,285 +320,207 @@ function onAreaClick(event: MouseEvent, areaId: string) {
 </script>
 
 <style scoped>
-/* The map has its own dark canvas in both themes, like a preview pane. */
-.stage {
-  overflow: clip;
-  border: 1px solid #1e2b45;
-  border-radius: 14px;
-  color: #e2e8f0;
-  background-color: #0b1222;
-  background-image:
-    radial-gradient(60rem 30rem at 50% 55%, rgb(59 130 246 / 0.14), transparent 70%),
-    radial-gradient(rgb(148 163 184 / 0.16) 1px, transparent 1.5px);
-  background-size: 100% 100%, 22px 22px;
-}
-.window-bar {
+.svg-preview {
+  --paper: #fff;
+  --check: #f1f1f1;
+  --line: #a3a3a3;
+  --ink: #1f2937;
+  --soft: #6b7280;
+  --edge: #e5e5e5;
+  --accent: var(--color-primary);
   display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 14px;
-  border-bottom: 1px solid #1e2b45;
-  background: #111a2e;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #cbd5e1;
+  flex-direction: column;
+  color: var(--ink);
 }
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 9999px;
+:global(.dark .svg-preview) {
+  --paper: #111827;
+  --check: #172033;
+  --line: #4b5563;
+  --ink: #e5e7eb;
+  --soft: #9ca3af;
+  --edge: #374151;
+  --accent: #93c5fd;
 }
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: #fbbf24;
+/* An image preview has no line numbers. */
+:global(.editor-wrap:has(.svg-preview) .editor-gutter) {
+  display: none;
 }
-/* DM Serif Display ships one weight, so never ask for bold. */
-.title,
-.detail-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  color: #fff;
+:global(.editor-wrap:has(.svg-preview) .editor-body) {
+  margin-left: 0;
 }
-.title {
-  margin-top: 6px;
-  font-size: clamp(2rem, 4.5cqi, 2.75rem);
-  line-height: 1.05;
+.svg-preview.wide {
+  flex-direction: row;
 }
-.detail-title {
-  font-size: 1.4rem;
-  line-height: 1.25;
-}
-.intro {
-  margin-top: 8px;
-  max-width: 38rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: #cbd5e1;
-}
-.stats {
+.viewer {
+  position: relative;
   display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+/* The usual transparency grid of an image preview. */
+.checkerboard {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  background: repeating-conic-gradient(var(--check) 0 25%, var(--paper) 0 50%) 0 0 / 20px 20px;
+}
+.drawing {
   flex-shrink: 0;
-  gap: 24px;
-}
-.stats div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.stats dd {
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
-  line-height: 1.1;
-  color: #fff;
-}
-.stats dt {
-  font-size: 13px;
-  color: #94a3b8;
-}
-.hint {
-  padding: 12px 20px 0;
-  font-size: 13px;
-  color: #94a3b8;
-}
-@container (min-width: 42rem) {
-  .hint {
-    padding-inline: 32px;
-  }
-}
-.mind-map {
-  overflow: visible;
+  margin: auto;
   text-rendering: optimizeLegibility;
 }
-.branch,
-.node {
-  transition: opacity 0.25s ease;
-}
-.branch.dimmed {
-  opacity: 0.42;
-}
-.node.faded {
-  opacity: 0.55;
-}
-.edge,
-.flow,
-.glow {
-  fill: none;
-  stroke: var(--line);
-  stroke-linecap: round;
+.drawing-title {
+  fill: var(--soft);
+  font-size: 14px;
 }
 .edge {
-  stroke-width: 2;
-  stroke-opacity: 0.7;
-  stroke-dasharray: 1;
-  animation: draw 0.9s ease-out both;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
 }
-.edge-trunk {
-  stroke-width: 3.5;
-  stroke-opacity: 1;
+.branch.dimmed {
+  opacity: 0.45;
 }
-.glow {
-  stroke-width: 12;
-  stroke-opacity: 0.14;
-}
-.flow {
-  stroke-width: 2.5;
-  stroke-dasharray: 3 12;
-  opacity: 0;
-}
-.lit .flow {
-  opacity: 1;
-  animation: flow 0.9s linear infinite;
-}
-.lit .glow {
-  stroke-opacity: 0.32;
-}
-.joint {
-  fill: var(--line);
-}
-@keyframes draw {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes flow {
-  to { stroke-dashoffset: -30; }
+.branch.lit .edge {
+  stroke: var(--accent);
+  stroke-width: 1.5;
 }
 .node {
   cursor: pointer;
   outline: none;
 }
-.node rect {
-  fill: #141f38;
-  stroke: color-mix(in srgb, var(--line) 55%, #141f38);
-  stroke-width: 1.5;
-  transition: fill 0.15s ease, stroke 0.15s ease;
+.node rect,
+.root rect {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 1;
 }
 .node-area rect {
-  fill: var(--area);
-  stroke: var(--line);
-  stroke-width: 2;
+  stroke: var(--ink);
+}
+.branch.lit .node rect {
+  stroke: var(--accent);
 }
 .node:hover rect,
-.node:focus-visible rect {
-  stroke: var(--line);
-  stroke-width: 2.5;
-}
-.node-topic:hover rect,
-.node-topic:focus-visible rect {
-  fill: #1e2c4d;
-}
-.node-area:focus-visible rect,
+.node:focus-visible rect,
 .node.active rect {
-  stroke: #fff;
-  stroke-width: 2.5;
-}
-.node-topic.active rect {
-  fill: var(--area);
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 .label {
   display: flex;
   height: 100%;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0 10px;
   text-align: center;
   font-size: 14px;
-  font-weight: 500;
   line-height: 1.25;
-  color: #f1f5f9;
+  color: var(--ink);
 }
 .label-area {
-  font-size: 14.5px;
   font-weight: 600;
-  color: #fff;
 }
-.label-area small {
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  text-transform: lowercase;
+.node.active .label {
+  color: var(--accent);
 }
 .root {
   cursor: pointer;
 }
-.core {
-  fill: #fff;
-}
-.ring {
-  fill: none;
-  stroke: #60a5fa;
-  stroke-width: 1.5;
-  stroke-dasharray: 2 7;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 40s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.root rect {
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 .root text {
-  fill: #0b1222;
-  font-size: 17px;
+  fill: var(--ink);
+  font-size: 15px;
   font-weight: 600;
 }
+.zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--soft);
+}
+.zoom button {
+  min-width: 30px;
+  padding: 4px 8px;
+}
+.zoom button:hover {
+  color: var(--ink);
+}
+.zoom span {
+  min-width: 44px;
+  text-align: center;
+}
+.zoom .fit {
+  border-left: 1px solid var(--edge);
+}
 .detail {
-  border: 1px solid #2a3a5c;
-  border-radius: 12px;
-  background: #111a2e;
+  overflow-y: auto;
+  border-top: 1px solid var(--edge);
+  background: var(--paper);
   padding: 20px;
   font-size: 14px;
-  color: #e2e8f0;
+}
+.wide .detail {
+  width: 20rem;
+  flex-shrink: 0;
+  border-top: 0;
+  border-left: 1px solid var(--edge);
+}
+.kind,
+.panel-heading {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--soft);
+}
+.panel-heading {
+  margin: 1.25rem 0 0.35rem;
+}
+.detail-title {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 .close {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--soft);
 }
 .close:hover {
-  color: #fff;
+  color: var(--ink);
 }
 .muted {
-  color: #94a3b8;
-}
-.panel-heading {
-  margin: 1.25rem 0 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: #94a3b8;
+  color: var(--soft);
 }
 .panel-link {
-  color: #93c5fd;
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: rgb(147 197 253 / 0.3);
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-underline-offset: 3px;
-}
-.panel-link:hover {
-  color: #fff;
 }
 .open-area {
   display: inline-block;
   margin-top: 20px;
-  border-radius: 8px;
-  background: #fff;
-  padding: 8px 14px;
+  border: 1px solid var(--line);
+  padding: 7px 12px;
   font-size: 13px;
-  font-weight: 600;
-  color: #0b1222;
+  color: var(--ink);
 }
 .open-area:hover {
-  background: #fbbf24;
-}
-@media (prefers-reduced-motion: reduce) {
-  .edge,
-  .ring,
-  .lit .flow {
-    animation: none;
-  }
+  border-color: var(--accent);
+  color: var(--accent);
 }
 </style>
