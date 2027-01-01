@@ -1,6 +1,5 @@
 ---
 import VSCodeLayout from '../../layouts/VSCodeLayout.astro'
-import PageHeader from '../../components/PageHeader.vue'
 import JsonLd from '../../components/JsonLd.astro'
 import ResearchMindMap from '../../components/ResearchMindMap.vue'
 import researchData from '../../data/research.json'
@@ -48,25 +47,6 @@ const jsonLd = {
 >
   <JsonLd slot="head" data={jsonLd} />
   <div class="page-shell max-w-7xl">
-    <div class="bilingual-post">
-      <PageHeader>
-        <Fragment slot="label"><span lang="en">Research</span><span lang="id">Riset</span></Fragment>
-        <Fragment slot="title"><span lang="en">Research Areas</span><span lang="id">Bidang Riset</span></Fragment>
-        <Fragment slot="intro">
-          <span lang="en">
-            Five areas, organized around Software Engineering knowledge areas rather than by
-            technique or domain. Each area branches into specific topics.
-          </span>
-          <span lang="id">
-            Lima bidang riset yang disusun berdasarkan bidang ilmu Rekayasa Perangkat Lunak,
-            bukan berdasarkan teknik atau domain aplikasi. Setiap bidang bercabang menjadi
-            topik spesifik.
-          </span>
-        </Fragment>
-      </PageHeader>
-
-    </div>
-
     <ResearchMindMap client:load areas={areas} />
   </div>
 </VSCodeLayout>
