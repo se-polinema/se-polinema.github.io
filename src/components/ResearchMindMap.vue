@@ -10,13 +10,13 @@
     <p class="sr-only">{{ t.researchMap.intro }}</p>
 
     <div class="viewer">
-      <div ref="stage" class="checkerboard" @click.self="clear">
+      <div ref="stage" class="sheet" @click.self="clear">
         <svg
           :width="layout.width * zoom"
           :height="layout.fullHeight * zoom"
           :viewBox="`0 0 ${layout.width} ${layout.fullHeight}`"
           class="drawing"
-          :class="{ 'has-selection': selected }"
+          :class="{ tree: !layout.radial }"
           role="group"
           :aria-label="t.researchMap.mapLabel"
           @click.self="clear"
@@ -24,14 +24,18 @@
           <text :x="layout.radial ? layout.root.x : 14" y="20" :text-anchor="layout.radial ? 'middle' : 'start'" class="drawing-title">
             {{ t.researchMap.drawingTitle }}
           </text>
+          <text :x="layout.radial ? layout.root.x : 14" y="44" :text-anchor="layout.radial ? 'middle' : 'start'" class="drawing-hint">
+            {{ t.researchMap.hint }}
+          </text>
           <g :transform="`translate(0 ${TITLE_HEIGHT})`">
             <g
               v-for="branch in layout.branches"
               :key="branch.area.id"
               class="branch"
+              :style="{ '--hue': hueOf(branch.area.id) }"
               :class="{ dimmed: selected && selected.areaId !== branch.area.id, lit: selected?.areaId === branch.area.id }"
             >
-              <path :d="branch.trunk" class="edge" />
+              <path :d="branch.trunk" class="edge trunk" />
               <path v-for="item in branch.topics" :key="item.id" :d="item.edge" class="edge" />
 
               <a
@@ -83,7 +87,7 @@
       </div>
     </div>
 
-    <aside v-if="area" ref="panel" class="detail" aria-live="polite">
+    <aside v-if="area" ref="panel" class="detail" :style="{ '--hue': hueOf(area.id) }" aria-live="polite">
         <template v-if="area">
           <div class="mb-2 flex items-start justify-between gap-3">
             <div class="kind">{{ topic ? t.researchMap.topic : t.researchMap.area }}</div>
@@ -176,12 +180,16 @@ const curve = (x1: number, y1: number, x2: number, y2: number) => {
 
 // Below this canvas width the two-sided map has no room for its labels.
 const RADIAL_MIN_WIDTH = 820
+// One flat hue per area, each dark enough to carry white text.
+const HUES = ['#2f5d9f', '#9c5b0e', '#1f7469', '#754591', '#a93f37']
+const hueOf = (areaId?: string) => HUES[props.areas.findIndex((a) => a.id === areaId) % HUES.length]
+
 const TOPIC_HEIGHT = 54
 const TOPIC_STEP = 64
 const GROUP_GAP = 24
 const AREA_HEIGHT = 88
-// Room for the drawing's own title.
-const TITLE_HEIGHT = 44
+// Room for the drawing's own title and instruction.
+const TITLE_HEIGHT = 62
 
 // Areas radiate to both sides of the centre. Each area goes to the side with
 // fewer topics so far, which keeps the two columns level.
@@ -322,24 +330,23 @@ function onAreaClick(event: MouseEvent, areaId: string) {
 <style scoped>
 .svg-preview {
   --paper: #fff;
-  --check: #f1f1f1;
-  --line: #a3a3a3;
   --ink: #1f2937;
   --soft: #6b7280;
-  --edge: #e5e5e5;
-  --accent: var(--color-primary);
+  --edge: #e5e7eb;
+  --tint: 13%;
+  --link: var(--color-primary);
   display: flex;
   flex-direction: column;
   color: var(--ink);
+  background: var(--paper);
 }
 :global(.dark .svg-preview) {
   --paper: #111827;
-  --check: #172033;
-  --line: #4b5563;
-  --ink: #e5e7eb;
+  --ink: #f3f4f6;
   --soft: #9ca3af;
   --edge: #374151;
-  --accent: #93c5fd;
+  --tint: 34%;
+  --link: #93c5fd;
 }
 /* An image preview has no line numbers. */
 :global(.editor-wrap:has(.svg-preview) .editor-gutter) {
@@ -358,13 +365,11 @@ function onAreaClick(event: MouseEvent, areaId: string) {
   min-height: 0;
   flex: 1;
 }
-/* The usual transparency grid of an image preview. */
-.checkerboard {
+.sheet {
   display: flex;
   flex: 1;
   overflow: auto;
   padding: 16px;
-  background: repeating-conic-gradient(var(--check) 0 25%, var(--paper) 0 50%) 0 0 / 20px 20px;
 }
 .drawing {
   flex-shrink: 0;
@@ -372,42 +377,58 @@ function onAreaClick(event: MouseEvent, areaId: string) {
   text-rendering: optimizeLegibility;
 }
 .drawing-title {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.drawing-hint {
   fill: var(--soft);
-  font-size: 14px;
+  font-size: 13px;
 }
 .edge {
   fill: none;
-  stroke: var(--line);
-  stroke-width: 1;
+  stroke: var(--hue);
+  stroke-width: 2;
+}
+/* Lift the dark hues so thin strokes stay visible on a dark sheet. */
+:global(.dark .svg-preview .edge) {
+  stroke: color-mix(in srgb, var(--hue) 60%, #fff);
+}
+/* In the phone tree every trunk shares one vertical line, so no area owns its colour. */
+.drawing.tree .trunk {
+  stroke: var(--soft);
 }
 .branch.dimmed {
-  opacity: 0.45;
+  opacity: 0.35;
 }
 .branch.lit .edge {
-  stroke: var(--accent);
-  stroke-width: 1.5;
+  stroke-width: 3;
 }
 .node {
   cursor: pointer;
   outline: none;
 }
-.node rect,
-.root rect {
-  fill: var(--paper);
-  stroke: var(--line);
-  stroke-width: 1;
+.node rect {
+  stroke: transparent;
+  stroke-width: 2;
+}
+.node-topic rect {
+  fill: color-mix(in srgb, var(--hue) var(--tint), var(--paper));
 }
 .node-area rect {
+  fill: var(--hue);
+}
+.node-topic:hover rect,
+.node-topic:focus-visible rect {
+  stroke: var(--hue);
+}
+.node-area:hover rect,
+.node-area:focus-visible rect,
+.node-area.active rect {
   stroke: var(--ink);
 }
-.branch.lit .node rect {
-  stroke: var(--accent);
-}
-.node:hover rect,
-.node:focus-visible rect,
-.node.active rect {
-  stroke: var(--accent);
-  stroke-width: 2;
+.node-topic.active rect {
+  fill: var(--hue);
 }
 .label {
   display: flex;
@@ -422,19 +443,19 @@ function onAreaClick(event: MouseEvent, areaId: string) {
 }
 .label-area {
   font-weight: 600;
+  color: #fff;
 }
-.node.active .label {
-  color: var(--accent);
+.node-topic.active .label {
+  color: #fff;
 }
 .root {
   cursor: pointer;
 }
 .root rect {
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: var(--ink);
 }
 .root text {
-  fill: var(--ink);
+  fill: var(--paper);
   font-size: 15px;
   font-weight: 600;
 }
@@ -485,6 +506,12 @@ function onAreaClick(event: MouseEvent, areaId: string) {
   letter-spacing: 0.12em;
   color: var(--soft);
 }
+.kind {
+  display: inline-block;
+  background: var(--hue);
+  padding: 2px 8px;
+  color: #fff;
+}
 .panel-heading {
   margin: 1.25rem 0 0.35rem;
 }
@@ -506,7 +533,7 @@ function onAreaClick(event: MouseEvent, areaId: string) {
   color: var(--soft);
 }
 .panel-link {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-underline-offset: 3px;
@@ -514,13 +541,13 @@ function onAreaClick(event: MouseEvent, areaId: string) {
 .open-area {
   display: inline-block;
   margin-top: 20px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   padding: 7px 12px;
   font-size: 13px;
   color: var(--ink);
 }
 .open-area:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--link);
+  color: var(--link);
 }
 </style>
