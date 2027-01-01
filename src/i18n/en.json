@@ -60,6 +60,10 @@
     }
   },
   "researchMap": {
+    "label": "Research",
+    "title": "Research Areas",
+    "intro": "Five areas, organized around Software Engineering knowledge areas rather than by technique or domain. Each area branches into specific topics.",
+    "areas": "Areas",
     "hint": "Select an area or topic to see more.",
     "empty": "Select an area or topic on the map to see its details here.",
     "mapLabel": "Map of research areas and topics",

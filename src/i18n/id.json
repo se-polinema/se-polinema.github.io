@@ -60,6 +60,10 @@
     }
   },
   "researchMap": {
+    "label": "Riset",
+    "title": "Bidang Riset",
+    "intro": "Lima bidang riset yang disusun berdasarkan bidang ilmu Rekayasa Perangkat Lunak, bukan berdasarkan teknik atau domain aplikasi. Setiap bidang bercabang menjadi topik spesifik.",
+    "areas": "Bidang",
     "hint": "Pilih bidang atau topik untuk melihat selengkapnya.",
     "empty": "Pilih bidang atau topik pada peta untuk melihat detailnya di sini.",
     "mapLabel": "Peta bidang dan topik riset",

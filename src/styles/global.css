@@ -780,3 +780,9 @@
     @apply max-w-5xl px-6 py-8 sm:px-8;
   }
 }
+
+/* DM Serif Display has only a regular weight. Without this the browser fakes
+   bold by smearing the glyphs, which looks blurry. */
+h1, h2, h3, h4, h5, h6, .font-serif {
+  font-synthesis-weight: none;
+}
